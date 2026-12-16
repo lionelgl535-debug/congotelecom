@@ -22,9 +22,6 @@ function translate(){
   $('#language').setAttribute('aria-label',t('Langue','Language'));
   $('#help span').textContent=t('Besoin d’aide ?','Need help?');
   $('#help').setAttribute('aria-label',$('#help span').textContent);
-  $('#kicker').textContent=t('Fibre optique','Fibre broadband');
-  $('#headline').innerHTML=t('L’internet<br>illimité','Unlimited<br>internet');
-  $('#tagline').textContent=t('avec Speed Family','with Speed Family');
   $('#close').setAttribute('aria-label',t('Fermer','Close'));
   $('#progress').setAttribute('aria-label',t('Étapes','Steps'));
   $('[data-modal=privacy]').textContent=t('Confidentialité','Privacy');
