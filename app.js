@@ -41,7 +41,6 @@ function render(focus=true){
 }
 function account(){return `
 <h2 tabindex="-1">${t('Réabonnez-vous','Renew your plan')}</h2>
-<p class="lead">${t('Saisissez votre numéro Congo Telecom pour simuler votre réabonnement.','Enter your Congo Telecom subscription number to simulate a renewal.')}</p>
 <form id="account" novalidate>
 <label for="subscriber">${numberLabel()}</label>
 <div class="field">${icon('router')}<input id="subscriber" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${t('Ex. 123456789','e.g. 123456789')}" aria-describedby="error" required></div>
@@ -153,7 +152,7 @@ async function downloadReceipt(button){
   const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
   const pdf=await PDFDocument.create(),page=pdf.addPage([520,615]);
   const bold=await pdf.embedFont(StandardFonts.HelveticaBold),book=await pdf.embedFont(StandardFonts.Helvetica);
-  const blue=rgb(.03,.25,.8),dark=rgb(.05,.12,.24),gray=rgb(.3,.38,.49),white=rgb(1,1,1);
+  const blue=rgb(0,108/255,169/255),dark=rgb(.05,.12,.24),gray=rgb(.3,.38,.49),white=rgb(1,1,1);
   const draw=(str,y,size=12,font=book,color=dark,right=false)=>page.drawText(str,{x:right?482-font.widthOfTextAtSize(str,size):38,y,size,font,color});
   pdf.setTitle('Congo Telecom - '+reference);
   page.drawRectangle({x:0,y:496,width:520,height:119,color:blue});
