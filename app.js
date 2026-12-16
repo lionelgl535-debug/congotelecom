@@ -32,7 +32,7 @@ function render(focus=true){
   $('#progress').innerHTML = names.map((n,i)=>'<li class="'+(step>i?'done':step===i?'active':'')+'"><button type="button" data-go="'+i+'" '+(i>=step||step===3?'disabled ':'')+(i===step?'aria-current="step"':'')+'><span class="step">'+(step>i?icon('check'):i+1)+'</span>'+n+'</button></li>').join('');
   $('.panel').classList.toggle('compact',step!==0);
   flow.innerHTML=[account,choose,review,completed][step]();
-  if(step===0){$('#subscriber').value=subscriber;updateCount()}
+  if(step===0) $('#subscriber').value=subscriber;
   if(step===1){$('#phone').value=prettyPhone(); updateProvider()}
   if(focus){
     $('h2').focus({preventScroll:true});
@@ -43,11 +43,7 @@ function account(){return `
 <h2 tabindex="-1">${t('Réabonnez-vous','Renew your plan')}</h2>
 <form id="account" novalidate>
 <label for="subscriber">${numberLabel()}</label>
-<label class="field subscriber-field" for="subscriber">
-  <span class="number-icon">${icon('hash')}</span>
-  <input id="subscriber" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="123 456 789" aria-describedby="formatHint error" required>
-  <span id="count" aria-hidden="true"></span>
-</label>
+<input id="subscriber" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${t('saisissez votre numéro d’abonnement','enter your subscription number')}" aria-describedby="formatHint error" required>
 <span class="sr-only" id="formatHint">${t('9 lettres ou chiffres','9 letters or digits')}</span>
 <p class="error" id="error" role="alert"></p>
 <button class="link forgot" type="button" data-modal="forgot">${icon('question')}${forgot()}</button>
@@ -116,11 +112,6 @@ function openModal(type){
   if(!dialog.open)dialog.showModal();
   $('#dialogTitle').focus();
 }
-function updateCount(){
- const length=$('#subscriber').value.replace(/\s/g,'').length;
- $('#count').textContent=length+'/9';
- $('#count').classList.toggle('over',length>9);
-}
 function cleanPhone(value){return value.replace(/[\s().-]/g,'').replace(/^(?:\+242|00242|242)/,'')}
 function updateProvider(){
  const value=cleanPhone($('#phone').value);
@@ -174,13 +165,12 @@ flow.addEventListener('submit',e=>{
 flow.addEventListener('input',e=>{
  if(e.target.name==='offer'){offer=Number(e.target.value);return}
  e.target.removeAttribute('aria-invalid');$('#error').textContent='';
- if(e.target.id==='subscriber')updateCount();
  if(e.target.id==='phone')updateProvider();
 });
 $('#language').onchange=e=>{
  const active=flow.querySelector('input[type=text],input[type=tel]'),draft=active?.value;
  en=e.target.value==='en';translate();render(false);
- if(active){$('#'+active.id).value=draft;if(step===1)updateProvider();else updateCount()}
+ if(active){$('#'+active.id).value=draft;if(step===1)updateProvider()}
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;

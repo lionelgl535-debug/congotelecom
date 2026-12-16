@@ -61,16 +61,10 @@ label,.label,legend{font-size:.92rem;font-weight:700}
 .field:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px #006ca91a;background:#fff;color:var(--blue)}
 input[type=text],input[type=tel]{border:none;background:none;outline:none;min-width:0;width:100%;height:100%;padding:0;font-size:1.04rem;color:var(--navy);letter-spacing:.03em}
 input::placeholder{color:#8492a7;opacity:1}
-.field.subscriber-field{height:60px;background:#fff;border:1px solid #b7d2e1;border-radius:14px;padding:0 16px 0 10px;gap:13px;cursor:text;box-shadow:0 2px 5px #0048710a}
-.number-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:var(--blue-soft);color:var(--blue)}
-.number-icon svg{width:21px;height:21px;stroke-width:2.2}
-#subscriber{font-size:1.12rem;font-weight:650;letter-spacing:.07em;font-variant-numeric:tabular-nums;caret-color:var(--blue)}
-#subscriber::placeholder{font-weight:500;color:#657b8d}
-#count{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.subscriber-field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #006ca91a}
-.subscriber-field:focus-within .number-icon{background:var(--blue);color:white}
-.subscriber-field:has([aria-invalid=true]){box-shadow:0 0 0 3px #ca433613}
-#count.over{color:#b5261a}
+#subscriber{display:block;margin-top:10px;height:auto;padding:6px 12px;border:1px solid #ced4da;border-radius:4px;background:white;font:400 1rem/1.5 system-ui,sans-serif;letter-spacing:normal;caret-color:var(--blue)}
+#subscriber::placeholder{color:#6c757d;font-size:clamp(.75rem,3.7vw,1rem)}
+#subscriber:focus{border-color:var(--blue);box-shadow:0 0 0 3px #006ca91a}
+#subscriber[aria-invalid=true]{border-color:#ca4336;box-shadow:0 0 0 3px #ca433613}
 .link{gap:7px;color:var(--blue);font-size:.88rem;font-weight:650;width:fit-content}
 .link:hover{text-decoration:underline}
 .link svg{width:17px;height:17px}
@@ -148,9 +142,6 @@ li button{font-size:clamp(.69rem,3vw,.84rem);gap:5px}ol,li{gap:6px}
 .step{width:24px;height:24px;font-size:.76rem}
 h2,.compact h2{font-size:clamp(1.6rem,6.8vw,2rem)}
 #account{margin-top:22px}.lead{margin:10px 0 23px;font-size:.94rem}.field{height:54px;padding:0 14px}.forgot{margin:13px 0 23px}
-.field.subscriber-field{height:54px;padding:0 12px 0 8px;gap:10px}
-.number-icon{width:34px;height:34px}
-#subscriber{font-size:1rem;letter-spacing:.045em}
 .primary{min-height:52px}.providers{gap:10px}.providers span{font-size:.8rem;gap:6px;padding:5px}.providers img{width:28px;height:28px}
 footer{flex-direction:column;gap:11px;padding:19px 0 25px}footer div{gap:20px}
 .offer{padding:12px 9px;font-size:.81rem}.offer input{right:7px;top:13px;width:13px;height:13px}.offer small{font-size:.76rem}.offer strong{font-size:.89rem}
@@ -167,6 +158,7 @@ dl>div{font-size:.84rem}.total{font-size:1rem}.privacy{font-size:.77rem}
 }
 
 @media(max-width:375px){
+ #subscriber{padding-inline:7px}
  nav{gap:8px}.brands a{width:123px}.language svg:first-child{display:none}
 
 }
