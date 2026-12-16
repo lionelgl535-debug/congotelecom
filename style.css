@@ -31,12 +31,12 @@ main{position:relative;isolation:isolate;background:linear-gradient(135deg,#1197
 #network{position:absolute;inset:0;width:100%;height:100%;z-index:-1;touch-action:pan-y pinch-zoom}
 .card{display:grid;grid-template-columns:45% 55%;width:min(100%,1072px);border-radius:26px;background:white;box-shadow:0 20px 65px #032d632b,0 3px 14px #032d6314;overflow:hidden}
 aside{position:relative;color:white;background:linear-gradient(90deg,#027baf,#0173ac 19%,#006ca9 39%,#0068a7 54%,#0064a5 89%);overflow:hidden;min-height:606px}
-.hero-text{position:absolute;top:7%;left:5%;right:5%;text-align:center}.hero-text .eyebrow{justify-content:center}
+.hero-text{text-align:center}.hero-text .eyebrow{justify-content:center}
 .eyebrow{text-transform:uppercase;font-size:.79rem;font-weight:750;letter-spacing:2px;gap:11px}
 .eyebrow i{display:flex;gap:3px;align-items:end}
 .eyebrow b{width:4px;border-radius:1px;background:white;height:6px}
 .eyebrow b:nth-child(2){height:10px}.eyebrow b:nth-child(3){height:14px}.eyebrow b:nth-child(4){height:18px}
-h1{font-size:clamp(3.15rem,5.3vw,4.4rem);line-height:.98;letter-spacing:-.05em;margin:23px 0 15px;font-weight:800;transform:skewX(-7deg)}
+h1{font-size:clamp(3.4rem,5.3vw,4.25rem);line-height:1.04;letter-spacing:-.045em;margin:19px 0 13px;font-weight:800;transform:skewX(-7deg)}
 aside p{font-size:clamp(1rem,1.45vw,1.15rem);color:#f2f7ff;letter-spacing:-.015em}
 .panel{padding:48px clamp(34px,4.65vw,68px) 42px;align-self:center;min-width:0}
 ol,li,li button,.step{display:flex;align-items:center}
@@ -122,8 +122,8 @@ dialog a:not(.primary){color:var(--blue);font-weight:650;overflow-wrap:anywhere}
 .shell{width:92%}.bar{height:74px}.card{grid-template-columns:1fr;max-width:590px;border-radius:22px}
 aside{min-height:0;height:178px;}
 
-.hero-text{top:50%;transform:translateY(-50%);left:5%;right:auto;width:max-content}
-h1{margin:12px 0 0}
+.hero-text{position:absolute;top:50%;transform:translateY(-50%);left:5%;width:max-content}
+h1{margin:12px 0 0;line-height:.98;letter-spacing:-.05em}
 .eyebrow{font-size:.72rem;gap:8px}.eyebrow i{transform:scale(.85);transform-origin:left}
 aside p{display:none}.panel,.panel.compact{padding:32px 7%}.panel ol{margin-bottom:30px}
 main{padding-block:26px}.card:has(.compact) aside{display:none}
@@ -153,7 +153,7 @@ dl>div{font-size:.84rem}.total{font-size:1rem}.privacy{font-size:.77rem}
  .bar{height:76px}main{padding-block:26px}footer{padding:17px 0 20px}
  .panel:not(.compact){padding-block:34px}.panel:not(.compact) ol{margin-bottom:33px}
  .providers{margin-top:26px;padding-top:21px}.lead{margin-bottom:25px}
- aside{min-height:590px}h1{font-size:min(5.1vw,4rem);margin-block:20px 15px}
+ aside{min-height:590px}h1{font-size:clamp(3.4rem,5.1vw,4rem)}
 }
 
 @media(max-width:375px){
@@ -161,33 +161,29 @@ dl>div{font-size:.84rem}.total{font-size:1rem}.privacy{font-size:.77rem}
 
 }
 
-aside::before{
- content:"";position:absolute;inset:0;
- background:url('assets/famille.png') 25% 50%/cover no-repeat;
-}
+/* The wide mobile banner and the desktop panel use separate crops. */
+aside::before{content:"";display:block;pointer-events:none}
 @media(min-width:851px){
+ aside{display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr)}
+ .hero-text{position:relative;grid-row:1;align-self:center;padding:32px 16px 22px}
  aside::before{
-  inset:auto auto -2px -13%;
-  width:118%;
-  aspect-ratio:1760/654;
-  background-size:100% auto;
-  mask-image:linear-gradient(to bottom,transparent,#000a 10%,#000 23%);
+  grid-row:2;
+  width:108%;
+  aspect-ratio:1402/1122;
+  margin:-23.4% 0 0 -5.25%;
+  background:url('assets/famille-bureau.webp') center bottom/cover no-repeat;
+  mask-image:linear-gradient(transparent,#0005 14%,#000 34%);
  }
-
 }
 @media(max-width:850px){
  aside::before{
-  inset:-2.5% -2px -2.5% 31%;
-  background-position:24% center;
-  mask-image:linear-gradient(to right,transparent 0%,#0004 12%,#000 32%);
+  position:absolute;inset:-2.5% -2px -2.5% 31%;
+  background:url('assets/famille.png') 24% center/cover no-repeat;
+  mask-image:linear-gradient(to right,transparent 6%,#0003 16%,#000 33%);
  }
-
  aside{background-size:52% 100%;background-color:#0064a5;background-repeat:no-repeat}
  h1{font-size:clamp(1.5rem,7.6vw,2.75rem)}
  html[lang=en] h1{font-size:clamp(1.32rem,6.7vw,2.4rem)}
-}
-@media(min-width:851px){
- .hero-text{top:32%;transform:translateY(-50%)}
 }
 @media(min-width:550px) and (max-width:850px){
  aside{height:min(25vw,160px)}
@@ -197,9 +193,6 @@ aside::before{
 @media(max-width:375px){
  aside::before{background-position:19% center}
  .eyebrow{font-size:.57rem;letter-spacing:1px}
-}
-@media(max-width:850px){
- aside::before{mask-image:linear-gradient(to right,transparent 6%,#0003 16%,#000 33%)}
 }
 @media(max-width:549px){
  html[lang=en] .eyebrow{font-size:.56rem;letter-spacing:.9px}
