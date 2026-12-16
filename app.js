@@ -48,8 +48,7 @@ function account(){return `
 <button class="link forgot" type="button" data-modal="forgot">${icon('question')}${forgot()}</button>
 <button class="primary" type="submit">${t('Continuer','Continue')}</button>
 <p class="privacy">${icon('lock')}${t('Vos données restent sur cet appareil.','Your data stays on this device.')}</p>
-</form>
-<div class="providers"><span>${providerLogo(true)}MTN MoMo</span><i class="divider"></i><span>${providerLogo(false)}Airtel Money</span></div>`}
+</form>`}
 function choose(){return `
 <h2 tabindex="-1">${t('Votre offre fibre','Your fibre plan')}</h2>
 <p class="lead">${t('Sélectionnez votre forfait actuel pour simuler un mois de réabonnement.','Choose your current plan to simulate a one-month renewal.')}</p>
@@ -59,7 +58,11 @@ function choose(){return `
 <label for="phone">${t('Numéro Mobile Money','Mobile Money number')}</label>
 <div class="field phone"><span class="prefix">+242</span><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 123 45 67" aria-describedby="operator error" required></div>
 <p class="error" id="error" role="alert"></p>
-<p class="method" id="operator" aria-live="polite"></p>
+<div class="providers" id="operator">
+  <span id="mtn">${providerLogo(true)}MTN MoMo</span><i class="divider"></i>
+  <span id="airtel">${providerLogo(false)}Airtel Money</span>
+</div>
+<p id="detected" class="sr-only" role="status"></p>
 <button class="primary" type="submit">${t('Voir le récapitulatif','Review renewal')}</button>
 <button type="button" class="link secondary" data-go="0">${t('Modifier le numéro d’abonnement','Change subscription number')}</button>
 </form>`}
@@ -80,15 +83,30 @@ function completed(){return `
 <button class="primary" id="receipt">${icon('download')}${t('Télécharger le reçu PDF','Download PDF receipt')}</button>
 <p id="pdfStatus" role="status" class="error"></p>
 <button class="link secondary" id="restart">${t('Nouvelle simulation','New simulation')}</button></div>`}
+function recoveryForm(){
+ return `
+ <form id="recovery" novalidate>
+   <p class="recovery-intro">${t('Renseignez le numéro de téléphone associé à votre abonnement.','Enter the phone number linked to your subscription.')}</p>
+   <label for="recoveryPhone">${t('Votre numéro de téléphone','Your phone number')}</label>
+   <div class="field phone">
+     <span class="prefix" id="recoveryPrefix">+242</span>
+     <input id="recoveryPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 808 60 81" aria-describedby="recoveryPrefix recoveryError" required>
+   </div>
+   <p class="error" id="recoveryError" role="alert"></p>
+   <button class="primary" type="submit">${t('Retrouver mon numéro','Find my subscription number')}</button>
+ </form>
+ <p class="recovery-help">${t('Si vous ne vous souvenez pas du numéro de téléphone, contactez le','If you can’t remember the phone number, call')} <a href="tel:2222">2222</a>.</p>`;
+}
 function openModal(type){
   const support='<p>'+t('Appelez le service client de Congo Telecom au ','Call Congo Telecom customer service on ')+'<a href="tel:2222">2222</a> '+t('ou écrivez à','or email')+' <a href="mailto:serviceclients@congotelecom.cg">serviceclients@congotelecom.cg</a>.</p>';
   const contents={
     help:[t('Besoin d’aide ?','Need help?'),support+'<button class="link" data-modal="forgot">'+forgot()+'</button>'],
-    forgot:[forgot(),'<p>'+t('Pour retrouver votre numéro d’abonnement, contactez le service client de Congo Telecom ou rendez-vous en agence.','To find your subscription number, contact Congo Telecom customer service or visit a branch.')+'</p><a class="primary" href="tel:2222">'+t('Appeler le 2222','Call 2222')+'</a><button class="link secondary" id="example">'+t('Essayer avec un numéro fictif','Try a sample number')+'</button>'],
+    forgot:[forgot(),recoveryForm()],
     privacy:[t('Confidentialité','Privacy'),'<p>'+t('Cette simulation utilise les numéros saisis uniquement dans cet onglet. Ils sont effacés au rechargement de la page ou au début d’une nouvelle simulation.','This simulation uses the numbers you enter only in this tab. Reloading the page or starting a new simulation clears them.')+'</p><p>'+t('Le reçu téléchargé contient ces numéros. Gardez-le en lieu sûr.','The downloaded receipt contains those numbers. Keep it safe.')+'</p>'],
     terms:[t('Conditions d’utilisation','Terms of use'),'<p>'+t('Cet outil simule le renouvellement d’un abonnement fibre existant. Il ne vérifie pas votre contrat et ne modifie pas votre offre. Le reçu de simulation ne vaut pas preuve de paiement.','This tool simulates an existing fibre subscription renewal. It does not verify your contract or change your plan. The sample receipt is not proof of payment.')+'</p><p>'+t('Les tarifs Speed Family et les frais estimés de 3,7 % sont indicatifs.','Speed Family prices and the 3.7% fee estimate are indicative.')+'</p>'+safeLink('https://congotelecom.cg/',t('Consulter les tarifs Congo Telecom','View Congo Telecom prices'))]
   };
   const [title,body]=contents[type];
+  dialog.classList.toggle('recovery-modal',type==='forgot');
   $('#modalBody').innerHTML='<h2 id="dialogTitle" tabindex="-1">'+title+'</h2>'+body;
   if(!dialog.open)dialog.showModal();
   $('#dialogTitle').focus();
@@ -96,11 +114,39 @@ function openModal(type){
 function cleanPhone(value){return value.replace(/[\s().-]/g,'').replace(/^(?:\+242|00242|242)/,'')}
 function updateProvider(){
  const value=cleanPhone($('#phone').value);
- $('#operator').innerHTML=/^0[456]/.test(value)?providerLogo(value.startsWith('06'))+(value.startsWith('06')?'MTN MoMo':'Airtel Money'):'MTN MoMo (06) · Airtel Money (05 / 04)';
+ const mtn=/^06/.test(value),airtel=/^0[45]/.test(value);
+ $('#mtn').classList.toggle('detected',mtn);
+ $('#airtel').classList.toggle('detected',airtel);
+ const name=mtn?'MTN MoMo':airtel?'Airtel Money':'';
+ const status=name?t('Opérateur détecté, ','Detected operator, ')+name:'';
+ if($('#detected').textContent!==status)$('#detected').textContent=status;
 }
 function invalid(input,message){
- input.setAttribute('aria-invalid','true');$('#error').textContent=message;input.focus();
+ input.setAttribute('aria-invalid','true');
+ input.form.querySelector('.error').textContent=message;
+ input.focus();
 }
+dialog.addEventListener('input',e=>{
+ if(e.target.id!=='recoveryPhone')return;
+ e.target.removeAttribute('aria-invalid');
+ $('#recoveryError').textContent='';
+});
+dialog.addEventListener('submit',e=>{
+ if(e.target.id!=='recovery')return;
+ e.preventDefault();
+ const input=$('#recoveryPhone');
+ if(!/^0[0-9]{8}$/.test(cleanPhone(input.value))){
+   return invalid(input,t('Saisissez les 9 chiffres de votre numéro, par exemple 06 808 60 81.','Enter the 9 digits of your phone number, for example 06 808 60 81.'));
+ }
+ // No subscriber database is connected to this demonstration.
+ e.target.outerHTML=`<section class="recovery-result">
+   <p role="status">${t('Simulation uniquement. Aucun SMS n’a été envoyé.','Demo only. No SMS was sent.')}</p>
+   <div class="summary"><small>${t('Numéro d’abonnement fictif','Sample subscription number')}</small><strong>123456789</strong></div>
+   <button type="button" class="primary" id="example">${t('Utiliser ce numéro fictif','Use this sample number')}</button>
+ </section>`;
+ $('#example').focus();
+});
+dialog.addEventListener('close',()=>{if(!dialog.open)$('#modalBody').replaceChildren()});
 flow.addEventListener('submit',e=>{
  e.preventDefault();
  if(step===0){
@@ -131,7 +177,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.go!==undefined){step=Number(b.dataset.go);render();return}
  switch(b.id){
  case 'close':dialog.close();break;
- case 'example':dialog.close();$('#subscriber').value='123456789';$('#subscriber').dispatchEvent(new Event('input',{bubbles:true}));$('#subscriber').focus();break;
+ case 'example':
+  dialog.close();
+  subscriber='123456789';phone=reference=date='';step=offer=0;
+  render(false);$('#subscriber').focus();break;
  case 'simulate':
   reference='DEMO-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase().padStart(8,'0');
   date=new Date().toLocaleString('fr-FR',{timeZone:'Africa/Brazzaville'});step=3;render();break;
