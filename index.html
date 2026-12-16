@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f8ff">
+<meta name="description" content="Préparez votre réabonnement fibre Congo Telecom. Comparez les forfaits Speed Family et estimez le montant à payer par Mobile Money.">
+<meta name="referrer" content="no-referrer">
+<title>Réabonnement Congo Telecom</title>
+<link rel="icon" href="assets/speedpay.png">
+<link rel="preload" href="assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/famille.png" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<script defer src="network.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="headset" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v4a5 5 0 0 1-5 5h-4"/><rect x="3" y="11" width="4.5" height="7" rx="2"/><rect x="16.5" y="11" width="4.5" height="7" rx="2"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="router" viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 17h.1M10 17h.1M16 17h2M5 6a10.5 10.5 0 0 1 14 0M8.5 9.4a5.5 5.5 0 0 1 7 0"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.25.8-1.5 1-1.5 2M12 17h.01"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+</svg>
+<header><div class="shell bar">
+<div class="brands"><a href="https://congotelecom.cg/" target="_blank" rel="noopener noreferrer"><img src="assets/speedpay.png" alt="SpeedPay by Congo Telecom" width="970" height="476"></a></div>
+<nav><button id="help" data-modal="help"><svg><use href="#headset"/></svg><span>Besoin d’aide ?</span></button><span class="divider"></span><div class="language"><svg><use href="#globe"/></svg><span id="languageText">FR</span><svg class="chevron"><use href="#down"/></svg><select aria-label="Langue" id="language"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select></div></nav>
+</div></header>
+<main>
+<canvas id="network" aria-hidden="true"></canvas>
+<div class="card">
+<aside><div class="hero-text">
+<div class="eyebrow"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span id="kicker">Fibre optique</span></div>
+<h1 id="headline">L’internet<br>illimité</h1>
+<p id="tagline">avec Speed Family</p>
+</div></aside>
+<section class="panel">
+<ol id="progress" aria-label="Étapes"></ol>
+<div id="flow"></div>
+<noscript>Activez JavaScript pour simuler votre réabonnement ou appelez le <a href="tel:2222">2222</a> pour obtenir de l’aide.</noscript>
+</section>
+</div>
+</main>
+<footer class="shell"><span>© 2026 Congo Telecom</span><div><button data-modal="privacy">Confidentialité</button><button data-modal="terms">Conditions d’utilisation</button></div></footer>
+<dialog aria-labelledby="dialogTitle"><button class="close" id="close" aria-label="Fermer"><svg><use href="#close"/></svg></button><div id="modalBody"></div></dialog>
+</body>
+</html>
