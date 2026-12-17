@@ -53,7 +53,7 @@ function translate(){
   $('#progress').setAttribute('aria-label',t('Étapes','Steps'));
 }
 function render(focus=true){
-  const names = en ? ['Account','Plan','Payment'] : ['Abonnement','Offre','Paiement'];
+  const names = en ? ['My box','Subscription','Payment'] : ['Ma box','Abonnement','Paiement'];
   $('#progress').innerHTML = names.map((n,i)=>'<li class="'+(step>i?'done':step===i?'active':'')+'"><button type="button" data-go="'+i+'" '+(i>=step||step===3?'disabled ':'')+(i===step?'aria-current="step"':'')+'><span class="step">'+(step>i?icon('check'):i+1)+'</span>'+n+'</button></li>').join('');
   $('.panel').classList.toggle('compact',step!==0);
   flow.innerHTML=[account,choose,review,completed][step]();
@@ -423,11 +423,14 @@ async function downloadReceipt(button){
   text(money(subtotal),end,490,12,book,'right');
   text(t('Frais','Fees'),totalsLeft,516,12,bold);
   text(money(fees),end,516,12,book,'right');
-  shade(totalsLeft-10,535,right-totalsLeft+10,40,gray);
-  text(t('TOTAL ESTIMÉ','ESTIMATED TOTAL'),totalsLeft,560,12,bold);
-  text(money(total),end,560,14,bold,'right');
+  text(t('Total estimé','Estimated total'),totalsLeft,542,12,bold);
+  text(money(total),end,542,12,book,'right');
+  shade(totalsLeft-10,561,right-totalsLeft+10,40,gray);
+  text(t('TOTAL PAYÉ','TOTAL PAID'),totalsLeft,586,12,bold);
+  // No funds are collected by the simulated renewal.
+  text(money(0),end,586,14,bold,'right');
 
-  text(receiptNotice(),inner,560,12.5,bold);
+  text(receiptNotice(),inner,586,12.5,bold);
   rule(674);
   text(t('Service client','Customer service'),inner,731,13,bold);
   text('2222',inner,764,28,bold,'left',rgb(235/255,112/255,0));
