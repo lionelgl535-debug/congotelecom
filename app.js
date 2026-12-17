@@ -97,7 +97,7 @@ function choose(){return `
   <span id="airtel">${providerLogo(false)}Airtel Money</span>
 </div>
 <p id="detected" class="sr-only" role="status"></p>
-<button class="primary" type="submit">${t('Voir le récapitulatif','Review renewal')}</button>
+<button class="primary" type="submit">${t('Continuer','Continue')}</button>
 <button type="button" class="link secondary" data-go="0">${t('Modifier le numéro d’abonnement','Change subscription number')}</button>
 </form>`}
 function rows(){
@@ -199,11 +199,13 @@ async function findReceipt(form){
 }
 
 function review(){return `
-<h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
+<div class="review-heading between">
+  <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
+  <span id="demoNotice">${t('Démo · Aucun débit','Demo · No charge')}</span>
+</div>
 <div class="summary between"><div><strong>${plan()}</strong><small>${offer[0]} Mb/s · ${t('Internet illimité','Unlimited internet')}</small></div><button class="link" data-go="1">${t('Modifier','Edit')}</button></div>
 <dl>${rows().map(([k,v],i)=>`<div class="${i===4?'total':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-<p class="note">${t('Cette simulation ne débite aucun compte et ne renouvelle pas votre abonnement.','This simulation will not charge your account or renew your subscription.')}</p>
-<button class="primary" id="simulate">${t('Simuler le paiement','Simulate payment')}</button>
+<button class="primary" id="simulate" aria-describedby="demoNotice">${t('Payer','Pay')}</button>
 <p id="saveStatus" role="alert" class="error"></p>`}
 function completed(){return `
 <div class="success"><div class="mark">${icon('check')}</div>
