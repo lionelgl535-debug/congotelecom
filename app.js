@@ -1,6 +1,14 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const flow = $('#flow'), dialog = $('dialog');
+const header = $('.bar');
+const phoneLayout = matchMedia('(max-width:590px), (pointer:coarse) and (orientation:landscape) and (max-height:500px)');
+function positionHeader(){
+  if(phoneLayout.matches) $('.backdrop').before(header);
+  else $('#progress').before(header);
+}
+phoneLayout.addEventListener('change',positionHeader);
+positionHeader();
 const offers = [[12,15000],[60,25000],[100,35000],[220,45000]];
 let en = false, step = 0, subscriber = '', phone = '', offer = null, reference = '', date = '';
 const t = (fr,eng) => en ? eng : fr;

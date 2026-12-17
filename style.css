@@ -15,6 +15,8 @@ h2:focus{outline:none}
 .bar,.between{justify-content:space-between}
 .bar{gap:12px;margin-bottom:34px}
 .compact .bar{margin-bottom:22px}
+body > .bar{flex-direction:row-reverse;min-height:69px;margin:0;padding:0 5%;background:white;border-bottom:1px solid #e7edf6}
+body > .bar nav{color:var(--navy)}
 .brands a{display:block;width:clamp(130px,11.5vw,160px);aspect-ratio:850/284;overflow:hidden}
 .brands img{display:block;width:114.118%;height:auto;transform:translate(-5.98%,-22.9%)}
 .divider{height:30px;width:1px;background:var(--line)}
@@ -143,11 +145,11 @@ main{padding-block:26px}.card:has(.compact) aside{display:none}
 footer{font-size:.8rem}.brands a{width:148px}
 }
 @media(max-width:590px){
-.bar,.compact .bar{margin-bottom:20px}.brands a{width:132px}
+.brands a{width:132px}
 nav{gap:13px;font-size:.82rem}nav button span{display:none}.language{gap:5px}nav svg{width:18px}#help{padding:0 3px}#help svg{width:21px;height:21px}
 main{padding:28px 4% 30px;align-items:start}
 .card{border-radius:19px}aside{height:clamp(128px,35vw,170px);}
-.panel,.panel.compact{padding:18px 5.8% 26px}.panel ol{margin-bottom:26px}
+.panel,.panel.compact{padding:25px 5.8% 26px}.panel ol{margin-bottom:26px}
 li button{font-size:clamp(.69rem,3vw,.84rem);gap:5px}ol,li{gap:6px}
 .step{width:24px;height:24px;font-size:.76rem}
 h2,.compact h2{font-size:clamp(1.6rem,6.8vw,2rem)}
