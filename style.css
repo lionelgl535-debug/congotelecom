@@ -110,8 +110,8 @@ footer{text-align:center;font-size:.82rem;color:white;padding:0 12px calc(20px +
 .summary small{display:block;color:#526586;font-size:.86rem}
 .summary strong{font-size:1.12rem}
 dl>div{display:flex;justify-content:space-between;gap:9px;font-size:.91rem;padding:6px 0}
-dt{color:var(--muted)}
-dd{font-weight:700;text-align:right}
+dt{color:var(--muted);text-wrap:balance}
+dd{font-weight:700;text-align:right;white-space:nowrap}
 .total{font-size:1.14rem;padding-top:16px;margin:10px 0 15px;border-top:1px solid var(--line)}
 .total dt,.total dd{font-weight:800;color:var(--navy)}
 .note{font-size:.86rem;color:var(--muted);line-height:1.55;margin:14px 0 20px}

@@ -19,7 +19,11 @@ let months = 1;
 const durationLabel = n => n+' '+t('mois',n===1?'month':'months');
 const amount = () => offer[1]*months;
 const pricePeriod = () => months===1?t('par mois','per month'):t('pour ','for ')+durationLabel(months);
-const fees = () => Math.ceil(amount()*37/1000);
+function operatorFees(subtotal){
+  const fixed = subtotal < 10000 ? 50 : 100;
+  const fees = Math.ceil(subtotal*35/1000) + fixed;
+  return {fixed,fees,total:subtotal+fees};
+}
 const plan = () => 'Speed Family '+offer[0];
 const numberLabel = () => t('Numéro d’abonnement','Subscription number');
 const forgot = () => t('Numéro d’abonnement oublié ?','Forgot your subscription number?');
@@ -89,7 +93,16 @@ function choose(){return `
 <button type="button" class="link secondary" data-go="0">${t('Modifier le numéro d’abonnement','Change subscription number')}</button>
 </form>`}
 function rows(){
- return [[numberLabel(),subscriber],[network(),'+242 '+prettyPhone()],[t('Abonnement','Subscription')+' · '+durationLabel(months),money(amount())],[t('Frais estimés (3,7 %)','Estimated fees (3.7%)'),money(fees())],[t('Total estimé','Estimated total'),money(amount()+fees())]];
+ const subtotal=amount();
+ const {fixed,fees,total}=operatorFees(subtotal);
+ const feeLabel=t('Frais opérateur (3,5 % + ','Operator fees (3.5% + ')+money(fixed)+')';
+ return [
+   [numberLabel(),subscriber],
+   [network(),'+242 '+prettyPhone()],
+   [t('Abonnement','Subscription')+' · '+durationLabel(months),money(subtotal)],
+   [feeLabel,money(fees)],
+   [t('Total estimé','Estimated total'),money(total)]
+ ];
 }
 function review(){return `
 <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
@@ -101,7 +114,7 @@ function completed(){return `
 <div class="success"><div class="mark">${icon('check')}</div>
 <h2 tabindex="-1">${t('Simulation terminée','Simulation complete')}</h2>
 <p class="note">${t('Aucun débit ni réabonnement réel n’a été effectué.','No payment or renewal has been made.')}</p>
-<div class="summary"><strong>${money(amount()+fees())}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small>${reference}</small></div>
+<div class="summary"><strong>${money(operatorFees(amount()).total)}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small>${reference}</small></div>
 <button class="primary" id="receipt">${icon('download')}${t('Télécharger le reçu PDF','Download PDF receipt')}</button>
 <p id="pdfStatus" role="status" class="error"></p>
 <button class="link secondary" id="restart">${t('Nouvelle simulation','New simulation')}</button></div>`}
