@@ -132,7 +132,15 @@ dialog .primary{margin-top:24px;font-size:.97rem}
 dialog a:not(.primary){color:var(--blue);font-weight:650;overflow-wrap:anywhere}
 .close{position:absolute;right:15px;top:15px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f0f4fa}
 @media(min-width:851px){
- .panel:not(.compact) .bar{margin-bottom:48px}
+ main:has(>nav){display:flex;flex-direction:column;justify-content:center;gap:12px;padding-top:clamp(10px,2vh,28px)}
+ main>nav{width:min(100%,1072px);justify-content:flex-end;padding-right:8px;color:white;font-size:.9rem;text-shadow:0 1px 3px #00395580}
+ main>nav button,main>nav .language{pointer-events:auto;border-radius:4px;text-shadow:inherit}
+ main>nav .divider{background:#ffffff70}
+ main>nav button:hover,main>nav .language:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+ main>nav button:focus-visible,main>nav .language:focus-within{outline-color:white}
+ .panel .bar{justify-content:flex-end;margin-bottom:60px}
+ .panel .brands a{width:clamp(180px,16vw,216px)}
+ .panel.compact .bar{margin-bottom:36px}
  .panel:not(.compact) #account{margin-top:36px}
 }
 @media(max-width:1050px){nav{gap:10px}.language,nav button{gap:6px}.panel{padding-inline:34px}.card{grid-template-columns:44% 56%}ol,li{gap:8px}li button{font-size:.82rem;gap:6px}.step{width:28px;height:28px}.providers{gap:16px}}
@@ -167,7 +175,7 @@ dl>div{font-size:.84rem}.total{font-size:1rem}.privacy{font-size:.77rem}
  main{padding-block:26px}
  .panel:not(.compact){padding-block:28px}.panel:not(.compact) ol{margin-bottom:33px}
  .panel:has(#choose){padding-block:20px}
- .compact .bar{margin-bottom:16px}
+ .panel.compact .bar{margin-bottom:30px}
  .panel:has(#choose) ol{margin-bottom:18px}
  .panel:has(#choose) .lead{margin:6px 0 14px}
  .offer,.duration{margin-bottom:14px}
