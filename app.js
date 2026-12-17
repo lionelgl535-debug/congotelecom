@@ -355,30 +355,81 @@ async function downloadReceipt(button){
    await loading;
   }
   if(!button.isConnected)return;
-  const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
-  const pdf=await PDFDocument.create(),page=pdf.addPage([520,486]);
-  const bold=await pdf.embedFont(StandardFonts.HelveticaBold),book=await pdf.embedFont(StandardFonts.Helvetica);
-  const blue=rgb(0,108/255,169/255),deepBlue=rgb(0,.30,.51),white=rgb(1,1,1),pale=rgb(.9,.96,1);
-  const draw=(str,y,size=12,font=book,color=white,right=false)=>page.drawText(str,{x:right?482-font.widthOfTextAtSize(str,size):38,y,size,font,color});
+  const {PDFDocument,StandardFonts,PageSizes,rgb}=window.PDFLib;
+  const pdf=await PDFDocument.create(),page=pdf.addPage(PageSizes.A4);
+  const book=await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold=await pdf.embedFont(StandardFonts.TimesRomanBold);
   const logo=await pdf.embedPng(await receiptLogo());
   if(!button.isConnected)return;
-  const title=t('Reçu de démonstration','Demo receipt');
-  pdf.setTitle(title+' · '+reference);
-  page.drawRectangle({x:0,y:394,width:520,height:92,color:white});
-  page.drawRectangle({x:0,y:0,width:520,height:394,color:blue});
-  page.drawImage(logo,{x:26,y:398,width:180,height:180*logo.height/logo.width});
-  draw('Call center',448,12,book,deepBlue,true);
-  draw('2222',420,24,bold,blue,true);
-  draw(title,354,21,bold);
-  draw(t('N° ','No. ')+reference,330,12,bold);
-  draw(date+' (Brazzaville)',330,11,book,pale,true);
-  draw(plan(),280,18,bold);
-  rows().forEach(([key,val],i)=>{
-   const y=236-i*46;
-   if(i===4)page.drawRectangle({x:26,y:y-16,width:468,height:44,color:deepBlue});
-   else page.drawLine({start:{x:38,y:y+26},end:{x:482,y:y+26},thickness:.75,color:rgb(.32,.62,.79)});
-   draw(key,y,12,i===4?bold:book,i===4?white:pale);draw(val,y,i===4?16:12,bold,white,true);
+  const {width,height}=page.getSize();
+  const left=48,right=width-left,inner=left+10,end=right-10;
+  const black=rgb(0,0,0),gray=rgb(.91,.92,.94),light=rgb(.967,.97,.975);
+  // Positions are measured from the top of the sheet to a text baseline.
+  const text=(str,x,top,size=12,font=book,align='left')=>{
+   const w=font.widthOfTextAtSize(str,size);
+   const offset=align==='right'?w:align==='center'?w/2:0;
+   page.drawText(str,{x:x-offset,y:height-top,size,font,color:black});
+  };
+  const rule=(top,thickness=.65)=>page.drawLine({
+   start:{x:left,y:height-top},end:{x:right,y:height-top},thickness,color:black
   });
+  const shade=(x,top,w,h,color)=>page.drawRectangle({x,y:height-top-h,width:w,height:h,color});
+  const subtotal=amount(),{fees,total}=operatorFees(subtotal);
+  pdf.setTitle(t('Reçu de démonstration','Demo receipt')+' · '+reference);
+
+  // Header and original, uncropped SpeedPay artwork.
+  const logoWidth=195,logoHeight=logoWidth*logo.height/logo.width;
+  page.drawImage(logo,{x:end-logoWidth+14,y:height-42-logoHeight,width:logoWidth,height:logoHeight});
+  text(t('REÇU','RECEIPT'),inner,96,54,bold);
+  text(t('DE DÉMONSTRATION','DEMONSTRATION ONLY'),inner,124,15,bold);
+  text(t('N° ','No. ')+reference,inner,162,13,bold);
+  text(date+' (Brazzaville)',end,162,11.5,book,'right');
+  rule(184,1.2);
+
+  text(t('ÉMETTEUR','ISSUER'),inner,225,12,bold);
+  text('Congo Telecom',inner,250,14,bold);
+  text('SpeedPay',inner,270);
+  text(t('Réabonnement fibre','Fibre renewal'),inner,288);
+  text(t('DESTINATAIRE','RECIPIENT'),end,225,12,bold,'right');
+  text(t('Abonné n° ','Subscriber No. ')+subscriber,end,250,14,bold,'right');
+  text(plan(),end,270,12,book,'right');
+  text(t('Durée','Duration')+' · '+durationLabel(months),end,288,12,book,'right');
+
+  const monthly=291,period=389;
+  shade(left,337,right-left,33,gray);
+  shade(left,370,183,72,light);
+  shade(231,370,120,72,light);
+  shade(430,370,right-430,72,light);
+  text('Description',inner,358,11.5,bold);
+  text(t('Prix mensuel','Monthly price'),monthly,358,11.5,bold,'center');
+  text(t('Durée','Duration'),period,358,11.5,bold,'center');
+  text('Total',end,358,11.5,bold,'right');
+  rule(370);
+  text(plan(),inner,401,13.5,bold);
+  text(t('Internet illimité','Unlimited internet')+' · '+offer[0]+' Mb/s',inner,420,11);
+  text(money(offer[1]),monthly,411,12,book,'center');
+  text(durationLabel(months),period,411,12,book,'center');
+  text(money(subtotal),end,411,12.5,bold,'right');
+  rule(442);
+
+  text(t('RÈGLEMENT','PAYMENT'),inner,490,13,bold);
+  text(network(),inner,516,13,bold);
+  text('+242 '+prettyPhone(),inner,536);
+  const totalsLeft=309;
+  text(t('Abonnement','Subscription'),totalsLeft,490,12,bold);
+  text(money(subtotal),end,490,12,book,'right');
+  text(t('Frais','Fees'),totalsLeft,516,12,bold);
+  text(money(fees),end,516,12,book,'right');
+  shade(totalsLeft-10,535,right-totalsLeft+10,40,gray);
+  text(t('TOTAL ESTIMÉ','ESTIMATED TOTAL'),totalsLeft,560,12,bold);
+  text(money(total),end,560,14,bold,'right');
+
+  text(t('Aucun paiement ni réabonnement réel n’a été effectué.','No payment or subscription renewal has been made.'),inner,654,11.5);
+  rule(717);
+  text(t('Service client','Customer service'),inner,744,12,bold);
+  text('2222',inner,769,20,bold);
+  text('Congo Telecom',end,744,12,bold,'right');
+  text('congotelecom.cg',end,766,12,book,'right');
   const bytes=await pdf.save();
   if(!button.isConnected)return;
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
