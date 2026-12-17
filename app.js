@@ -103,19 +103,108 @@ function rows(){
    [t('Total estimé','Estimated total'),money(total)]
  ];
 }
+const receiptTitle = id => t('Reçu n° ','Receipt No. ')+id;
+const receiptId = (series,n) => 'SP-'+series+'-'+String(n).padStart(6,'0');
+const receiptNotice = () => t('Spécimen · Aucun paiement effectué','Sample · No payment made');
+const storageError = () => t('Le registre local est indisponible. Autorisez le stockage dans ce navigateur et réessayez.','Local records are unavailable. Allow storage in this browser and try again.');
+
+// A read/write transaction serializes numbering across tabs. Never store customer identifiers.
+async function receiptRegister(record,number){
+ const db=await new Promise((resolve,reject)=>{
+  const request=indexedDB.open('speedpay-demo-receipts',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('receipts',{autoIncrement:true});
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+  request.onblocked=()=>reject(new Error('Storage blocked'));
+ });
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('receipts',record?'readwrite':'readonly');
+   const store=tx.objectStore('receipts');
+   let result;
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(tx.error);
+   if(!record){
+    const read=store.get(number);
+    read.onsuccess=()=>{result=read.result};
+    return;
+   }
+   const first=store.get('series');
+   first.onsuccess=()=>{
+    const series=first.result ?? crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0').toUpperCase();
+    if(!first.result)store.add(series,'series');
+    const add=store.add({...record,series});
+    add.onsuccess=()=>{result=receiptId(series,add.result)};
+   };
+  });
+ }finally{db.close()}
+}
+
+let saving=false;
+async function completeRenewal(){
+ if(saving)return;
+ saving=true;
+ const created=new Date().toLocaleString('fr-FR',{timeZone:'Africa/Brazzaville'});
+ const record={created,speed:offer[0],months,operator:network(),total:operatorFees(amount()).total};
+ $('#flow').inert=true;
+ $('#progress').inert=true;
+ $('#language').disabled=true;
+ try{
+  reference=await receiptRegister(record);
+  date=created;
+  step=3;
+ }catch{
+  $('#saveStatus').textContent=storageError();
+ }finally{
+  saving=false;
+  $('#flow').inert=false;
+  $('#progress').inert=false;
+  $('#language').disabled=false;
+ }
+ if(step===3)render();
+}
+function lookupForm(){
+ return `<form id="lookup">
+  <p>${t('Seuls les reçus créés dans ce navigateur sont consultables.','Only receipts created in this browser are available.')}</p>
+  <label for="receiptNumber">${t('Numéro du reçu','Receipt number')}</label>
+  <div class="field"><input id="receiptNumber" type="text" autocomplete="off" spellcheck="false" placeholder="SP-XXXXXXXX-000001" required></div>
+  <button type="submit" class="primary">${t('Rechercher','Search')}</button>
+  <p id="lookupStatus" role="status"></p>
+ </form>`;
+}
+async function findReceipt(form){
+ const id=form.querySelector('input').value.trim().toUpperCase();
+ const output=form.querySelector('#lookupStatus');
+ const match=/^SP-[0-9A-F]{8}-([0-9]{6,15})$/.exec(id);
+ const number=match?Number(match[1]):0;
+ const button=form.querySelector('button');
+ button.disabled=true;
+ try{
+  const row=number && await receiptRegister(null,number);
+  if(!row||receiptId(row.series,number)!==id){
+   output.textContent=t('Aucun reçu trouvé dans ce navigateur.','No matching receipt in this browser.');
+   return;
+  }
+  output.textContent=[receiptTitle(id),row.created+' (Brazzaville)','Speed Family '+row.speed+' · '+durationLabel(row.months),row.operator+' · '+money(row.total),receiptNotice()].join('\n');
+ }catch{output.textContent=storageError()}
+ finally{button.disabled=false}
+}
+
 function review(){return `
 <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
 <div class="summary between"><div><strong>${plan()}</strong><small>${offer[0]} Mb/s · ${t('Internet illimité','Unlimited internet')}</small></div><button class="link" data-go="1">${t('Modifier','Edit')}</button></div>
 <dl>${rows().map(([k,v],i)=>`<div class="${i===4?'total':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <p class="note">${t('Cette simulation ne débite aucun compte et ne renouvelle pas votre abonnement.','This simulation will not charge your account or renew your subscription.')}</p>
-<button class="primary" id="simulate">${t('Simuler le paiement','Simulate payment')}</button>`}
+<button class="primary" id="simulate">${t('Simuler le paiement','Simulate payment')}</button>
+<p id="saveStatus" role="alert" class="error"></p>`}
 function completed(){return `
 <div class="success"><div class="mark">${icon('check')}</div>
 <h2 tabindex="-1">${t('Simulation terminée','Simulation complete')}</h2>
 <p class="note">${t('Aucun débit ni réabonnement réel n’a été effectué.','No payment or renewal has been made.')}</p>
-<div class="summary"><strong>${money(operatorFees(amount()).total)}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small>${reference}</small></div>
+<div class="summary"><strong>${money(operatorFees(amount()).total)}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small id="receiptId">${receiptTitle(reference)}</small></div>
 <button class="primary" id="receipt">${icon('download')}${t('Télécharger le reçu PDF','Download PDF receipt')}</button>
 <p id="pdfStatus" role="status" class="error"></p>
+<button class="link secondary" data-modal="lookup">${t('Retrouver un reçu','Find a receipt')}</button>
 <button class="link secondary" id="restart">${t('Nouvelle simulation','New simulation')}</button></div>`}
 function recoveryForm(){
  return `
@@ -134,7 +223,8 @@ function recoveryForm(){
 function openModal(type){
   const support='<p>'+t('Appelez le service client de Congo Telecom au ','Call Congo Telecom customer service on ')+'<a href="tel:2222">2222</a> '+t('ou écrivez à','or email')+' <a href="mailto:serviceclients@congotelecom.cg">serviceclients@congotelecom.cg</a>.</p>';
   const contents={
-    help:[t('Besoin d’aide ?','Need help?'),support+'<button class="link" data-modal="forgot">'+forgot()+'</button>'],
+    help:[t('Besoin d’aide ?','Need help?'),support+'<button class="link" data-modal="forgot">'+forgot()+'</button><button class="link lookup-link" data-modal="lookup">'+t('Retrouver un reçu','Find a receipt')+'</button>'],
+    lookup:[t('Retrouver un reçu','Find a receipt'),lookupForm()],
     forgot:[forgot(),recoveryForm()]
   };
   const [title,body]=contents[type];
@@ -164,6 +254,7 @@ dialog.addEventListener('input',e=>{
  $('#recoveryError').textContent='';
 });
 dialog.addEventListener('submit',e=>{
+ if(e.target.id==='lookup'){e.preventDefault();findReceipt(e.target);return}
  if(e.target.id!=='recovery')return;
  e.preventDefault();
  const input=$('#recoveryPhone');
@@ -220,14 +311,28 @@ document.addEventListener('click',e=>{
   dialog.close();
   subscriber='123456789';phone=reference=date='';offer=null;months=1;step=0;
   render(false);$('#subscriber').focus();break;
- case 'simulate':
-  reference='DEMO-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase().padStart(8,'0');
-  date=new Date().toLocaleString('fr-FR',{timeZone:'Africa/Brazzaville'});step=3;render();break;
+ case 'simulate':completeRenewal();break;
  case 'restart':subscriber=phone=reference=date='';offer=null;months=1;step=0;render();break;
  case 'receipt':downloadReceipt(b);break;
  }
 });
 dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX!==0){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+async function receiptLogo(){
+ const src=$('.brands img').src;
+ if(src.startsWith('data:'))return src;
+ // Browsers block fetch() of sibling files when index.html is opened from disk.
+ if(src.startsWith('file:')){
+  if(!window.speedPayLogo)await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='assets/local-logo.js';script.onload=resolve;script.onerror=reject;
+   document.head.append(script);
+  });
+  return window.speedPayLogo;
+ }
+ const response=await fetch(src);
+ if(!response.ok)throw new Error('Logo unavailable');
+ return response.arrayBuffer();
+}
 let loading;
 async function downloadReceipt(button){
  button.disabled=true;
@@ -238,25 +343,38 @@ async function downloadReceipt(button){
   }
   if(!button.isConnected)return;
   const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
-  const pdf=await PDFDocument.create(),page=pdf.addPage([520,615]);
+  const pdf=await PDFDocument.create(),page=pdf.addPage([520,570]);
   const bold=await pdf.embedFont(StandardFonts.HelveticaBold),book=await pdf.embedFont(StandardFonts.Helvetica);
   const blue=rgb(0,108/255,169/255),dark=rgb(.05,.12,.24),gray=rgb(.3,.38,.49),white=rgb(1,1,1);
   const draw=(str,y,size=12,font=book,color=dark,right=false)=>page.drawText(str,{x:right?482-font.widthOfTextAtSize(str,size):38,y,size,font,color});
-  pdf.setTitle('Congo Telecom - '+reference);
-  page.drawRectangle({x:0,y:496,width:520,height:119,color:blue});
-  draw('Congo Telecom',569,16,bold,white);
-  draw(t('REÇU DE SIMULATION','SIMULATION RECEIPT'),523,23,bold,white);
-  draw(reference,461,12,bold,blue);draw(date+' (Brazzaville)',461,11,book,gray,true);
-  draw(plan(),410,19,bold);
+  const logo=await pdf.embedPng(await receiptLogo());
+  if(!button.isConnected)return;
+  pdf.setTitle(receiptTitle(reference)+' · '+receiptNotice());
+  page.drawRectangle({x:0,y:478,width:520,height:92,color:blue});
+  page.drawRectangle({x:38,y:492,width:180,height:64,color:white});
+  const {pushGraphicsState,popGraphicsState,rectangle,clip,endPath}=window.PDFLib;
+  page.pushOperators(pushGraphicsState(),rectangle(38,492,180,64),clip(),endPath());
+  page.drawImage(logo,{x:38,y:482,width:180,height:180*logo.height/logo.width});
+  page.pushOperators(popGraphicsState());
+  draw('SpeedPay',527,13,bold,white,true);
+  draw(t('Réabonnement fibre','Fibre renewal'),508,11,book,white,true);
+  draw(receiptTitle(reference),438,20,bold);
+  draw(date+' (Brazzaville)',416,11,book,gray);
+  page.drawRectangle({x:38,y:360,width:444,height:35,color:rgb(1,.946,.865)});
+  page.drawRectangle({x:38,y:360,width:3,height:35,color:rgb(1,.48,0)});
+  page.drawText(receiptNotice(),{x:51,y:373,size:13,font:bold,color:rgb(.52,.23,.025)});
+  draw(plan(),322,18,bold,blue);
   rows().forEach(([key,val],i)=>{
-   const y=365-i*46;
-   page.drawLine({start:{x:38,y:y+25},end:{x:482,y:y+25},thickness:1,color:rgb(.88,.91,.96)});
+   const y=278-i*46;
+   if(i===4)page.drawRectangle({x:26,y:y-16,width:468,height:44,color:rgb(.925,.968,.99)});
+   else page.drawLine({start:{x:38,y:y+26},end:{x:482,y:y+26},thickness:1,color:rgb(.88,.91,.96)});
    draw(key,y,12,i===4?bold:book,gray);draw(val,y,i===4?16:12,bold,i===4?blue:dark,true);
   });
-  draw(t('SIMULATION - AUCUNE VALEUR COMPTABLE','SIMULATION - NOT PROOF OF PAYMENT'),98,13,bold,blue);
-  draw(t('Aucun paiement ni renouvellement effectué.','No payment or renewal has been made.'),74,12,book,gray);
-  const url=URL.createObjectURL(new Blob([await pdf.save()],{type:'application/pdf'}));
-  const a=document.createElement('a');a.href=url;a.download='Congo-Telecom-'+reference+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  draw(t('Recherche locale dans « Besoin d’aide ? » avec le numéro du reçu.','Look up this number in “Need help?” using the original browser.'),40,10,book,gray);
+  const bytes=await pdf.save();
+  if(!button.isConnected)return;
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  const a=document.createElement('a');a.href=url;a.download='SpeedPay-'+reference+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
  }catch{loading=null;if(button.isConnected)$('#pdfStatus').textContent=t('Téléchargement impossible. Réessayez.','Download failed. Please try again.')}
  finally{button.disabled=false}
 }

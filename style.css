@@ -223,3 +223,16 @@ aside::before{content:"";display:block;pointer-events:none}
  .recovery-modal .prefix{padding-right:10px}
  .recovery-intro{font-size:.94rem;margin-bottom:20px}
 }
+
+.lookup-link{margin-top:16px}
+#lookupStatus{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+#lookupStatus:not(:empty){padding:14px;border-radius:10px;background:var(--blue-soft);font-size:.9rem;color:var(--navy);margin-bottom:0}
+#receiptId{margin-top:6px;font-weight:700;color:var(--blue);overflow-wrap:anywhere}
+@media(max-width:540px){
+ dialog:has(#lookup){padding:30px 20px 22px}
+ dialog:has(#lookup) h2{font-size:1.3rem;margin:8px 20px 12px 0}
+ #lookup p{font-size:.86rem}
+ #lookup .field{padding:0 10px;height:48px}
+ #lookup .primary{margin-top:15px}
+ #lookupStatus:not(:empty){padding:12px;line-height:1.6}
+}
