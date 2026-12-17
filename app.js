@@ -346,6 +346,9 @@ async function receiptLogo(){
  if(!response.ok)throw new Error('Logo unavailable');
  return response.arrayBuffer();
 }
+// Static QR for https://congotelecom.cg/ with four quiet modules on each side.
+// Embedded for offline downloads. No customer or receipt data is encoded.
+const telecomQrPng='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKAQAAAABTUiuoAAABuElEQVR42u2bMW7EMAwEl5GBlBaQB9xT7J/la9JT8oAAUnmAjU1B6XzprgnAAOvufFORWO2atI148apvePkSKlSoUKFC/xK1cS0wywCqmdne5+1dxQqFbiTJBrD0BfbZEgEkkiRVrGhof0hovRsLTmNx0S0qVljUdiSaZWA0T8WKjG5fC8imYkVE5zm3EkCfAtvK+EkVKyBazczj4LCxBbbj9EioYsXS1pOEak4AcBp/K0vFCoDCM/pGEpu7VSLJAyzjiPR/WVSsOAl+8c6wrAds7wvs0x+1RpZXsSKljLuxWjqAPnyK6BlAf9fTcTjf6h8E1m/j1q6skQ6gZ6OKFcu33J7aMCqyJbIAw7zkW8FSRkucvjX75smDhyPqVphukT7GBYD1mFONp4ioboXq1iUhvzcT/NYgbYXzLe/MXJFs155E2oqoLfJysCtbjMWXuoWQu2PU2zEmGP7ErGLFnDx5bmdLIyI+jkNpK+ru2Cyf5sGw+vg9aZYRFnVt1bknIdupt2jiojWfrigWJKLeHtN4FSugb83dCckD8i1E3h0/LYtrTv7Wmk7CKKgR+mpBqFChQoX+G/QHzQdd56Xm7U4AAAAASUVORK5CYII=';
 let loading;
 async function downloadReceipt(button){
  button.disabled=true;
@@ -360,15 +363,16 @@ async function downloadReceipt(button){
   const book=await pdf.embedFont(StandardFonts.TimesRoman);
   const bold=await pdf.embedFont(StandardFonts.TimesRomanBold);
   const logo=await pdf.embedPng(await receiptLogo());
+  const siteQr=await pdf.embedPng(telecomQrPng);
   if(!button.isConnected)return;
   const {width,height}=page.getSize();
   const left=48,right=width-left,inner=left+10,end=right-10;
   const black=rgb(0,0,0),gray=rgb(.91,.92,.94),light=rgb(.967,.97,.975);
   // Positions are measured from the top of the sheet to a text baseline.
-  const text=(str,x,top,size=12,font=book,align='left')=>{
+  const text=(str,x,top,size=12,font=book,align='left',color=black)=>{
    const w=font.widthOfTextAtSize(str,size);
    const offset=align==='right'?w:align==='center'?w/2:0;
-   page.drawText(str,{x:x-offset,y:height-top,size,font,color:black});
+   page.drawText(str,{x:x-offset,y:height-top,size,font,color});
   };
   const rule=(top,thickness=.65)=>page.drawLine({
    start:{x:left,y:height-top},end:{x:right,y:height-top},thickness,color:black
@@ -380,8 +384,7 @@ async function downloadReceipt(button){
   // Header and original, uncropped SpeedPay artwork.
   const logoWidth=195,logoHeight=logoWidth*logo.height/logo.width;
   page.drawImage(logo,{x:end-logoWidth+14,y:height-42-logoHeight,width:logoWidth,height:logoHeight});
-  text(t('REÇU','RECEIPT'),inner,96,54,bold);
-  text(t('DE DÉMONSTRATION','DEMONSTRATION ONLY'),inner,124,15,bold);
+  text(t('REÇU','RECEIPT'),inner,109,54,bold);
   text(t('N° ','No. ')+reference,inner,162,13,bold);
   text(date+' (Brazzaville)',end,162,11.5,book,'right');
   rule(184,1.2);
@@ -424,12 +427,14 @@ async function downloadReceipt(button){
   text(t('TOTAL ESTIMÉ','ESTIMATED TOTAL'),totalsLeft,560,12,bold);
   text(money(total),end,560,14,bold,'right');
 
-  text(t('Aucun paiement ni réabonnement réel n’a été effectué.','No payment or subscription renewal has been made.'),inner,654,11.5);
-  rule(717);
-  text(t('Service client','Customer service'),inner,744,12,bold);
-  text('2222',inner,769,20,bold);
-  text('Congo Telecom',end,744,12,bold,'right');
-  text('congotelecom.cg',end,766,12,book,'right');
+  text(receiptNotice(),inner,560,12.5,bold);
+  rule(674);
+  text(t('Service client','Customer service'),inner,731,13,bold);
+  text('2222',inner,764,28,bold,'left',rgb(235/255,112/255,0));
+  const qrSize=99,qrX=right-qrSize;
+  text('Congo Telecom',qrX-8,732,13,bold,'right');
+  text('congotelecom.cg',qrX-8,752,12,book,'right');
+  page.drawImage(siteQr,{x:qrX,y:height-690-qrSize,width:qrSize,height:qrSize});
   const bytes=await pdf.save();
   if(!button.isConnected)return;
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
