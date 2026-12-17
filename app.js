@@ -14,7 +14,11 @@ function simulatedOffer(number){
   for(const char of number) index=(index*31+char.charCodeAt(0))%offers.length;
   return offers[index];
 }
-const amount = () => offer[1];
+const durations = [1,2,3];
+let months = 1;
+const durationLabel = n => n+' '+t('mois',n===1?'month':'months');
+const amount = () => offer[1]*months;
+const pricePeriod = () => months===1?t('par mois','per month'):t('pour ','for ')+durationLabel(months);
 const fees = () => Math.ceil(amount()*37/1000);
 const plan = () => 'Speed Family '+offer[0];
 const numberLabel = () => t('Numéro d’abonnement','Subscription number');
@@ -56,16 +60,23 @@ function account(){return `
 </form>`}
 function choose(){return `
 <h2 tabindex="-1">${t('Votre forfait','Your plan')}</h2>
-<p class="lead">${t('Simulation pour l’abonnement','Simulation for subscription')} <strong>${subscriber}</strong></p>
+<p class="lead">${t('N° d’abonnement','Subscription number')} <strong>${subscriber}</strong></p>
 <section class="offer" aria-labelledby="planName">
   <h3 class="offer-name" id="planName">${plan()}</h3>
-  <div class="offer-price">
-    <strong>${formattedAmount(amount())}<sup> FCFA</sup></strong>
-    <small>${t('par mois','per month')}</small>
+  <div class="offer-price" aria-live="polite" aria-atomic="true">
+    <strong><span id="planAmount">${formattedAmount(amount())}</span><sup> FCFA</sup></strong>
+    <small id="pricePeriod">${pricePeriod()}</small>
   </div>
   <p class="offer-speed">${t('CAPACITÉ :','SPEED:')} ${offer[0]} Mbps</p>
 </section>
 <form id="choose" novalidate>
+<div class="duration between">
+  <label for="duration">${t('Durée du réabonnement','Renewal period')}</label>
+  <div class="duration-select">
+    <select id="duration" name="duration">${durations.map(n=>`<option value="${n}" ${n===months?'selected':''}>${durationLabel(n)}</option>`).join('')}</select>
+    ${icon('down')}
+  </div>
+</div>
 <label for="phone">${t('Numéro Mobile Money','Mobile Money number')}</label>
 <div class="field phone"><span class="prefix">+242</span><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 123 45 67" aria-describedby="operator error" required></div>
 <p class="error" id="error" role="alert"></p>
@@ -78,7 +89,7 @@ function choose(){return `
 <button type="button" class="link secondary" data-go="0">${t('Modifier le numéro d’abonnement','Change subscription number')}</button>
 </form>`}
 function rows(){
- return [[numberLabel(),subscriber],[network(),'+242 '+prettyPhone()],[t('Abonnement · 1 mois','Subscription · 1 month'),money(amount())],[t('Frais estimés (3,7 %)','Estimated fees (3.7%)'),money(fees())],[t('Total estimé','Estimated total'),money(amount()+fees())]];
+ return [[numberLabel(),subscriber],[network(),'+242 '+prettyPhone()],[t('Abonnement','Subscription')+' · '+durationLabel(months),money(amount())],[t('Frais estimés (3,7 %)','Estimated fees (3.7%)'),money(fees())],[t('Total estimé','Estimated total'),money(amount()+fees())]];
 }
 function review(){return `
 <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
@@ -90,7 +101,7 @@ function completed(){return `
 <div class="success"><div class="mark">${icon('check')}</div>
 <h2 tabindex="-1">${t('Simulation terminée','Simulation complete')}</h2>
 <p class="note">${t('Aucun débit ni réabonnement réel n’a été effectué.','No payment or renewal has been made.')}</p>
-<div class="summary"><strong>${money(amount()+fees())}</strong><small>${plan()} · 1 ${t('mois','month')} · ${network()}</small><small>${reference}</small></div>
+<div class="summary"><strong>${money(amount()+fees())}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small>${reference}</small></div>
 <button class="primary" id="receipt">${icon('download')}${t('Télécharger le reçu PDF','Download PDF receipt')}</button>
 <p id="pdfStatus" role="status" class="error"></p>
 <button class="link secondary" id="restart">${t('Nouvelle simulation','New simulation')}</button></div>`}
@@ -161,7 +172,7 @@ flow.addEventListener('submit',e=>{
  if(step===0){
   const el=$('#subscriber'), value=el.value.replace(/\s/g,'').toUpperCase();
   if(!/^[A-Z0-9]{9}$/.test(value))return invalid(el,t('Saisissez les 9 caractères de votre numéro d’abonnement.','Enter your 9-character subscription number.'));
-  if(subscriber!==value)phone='';
+  if(subscriber!==value){phone='';months=1}
   subscriber=value;
   offer=simulatedOffer(subscriber);
   step=1;
@@ -173,6 +184,12 @@ flow.addEventListener('submit',e=>{
  render();
 });
 flow.addEventListener('input',e=>{
+ if(e.target.id==='duration'){
+  months=Number(e.target.value);
+  $('#planAmount').textContent=formattedAmount(amount());
+  $('#pricePeriod').textContent=pricePeriod();
+  return;
+ }
  e.target.removeAttribute('aria-invalid');$('#error').textContent='';
  if(e.target.id==='phone')updateProvider();
 });
@@ -189,12 +206,12 @@ document.addEventListener('click',e=>{
  case 'close':dialog.close();break;
  case 'example':
   dialog.close();
-  subscriber='123456789';phone=reference=date='';offer=null;step=0;
+  subscriber='123456789';phone=reference=date='';offer=null;months=1;step=0;
   render(false);$('#subscriber').focus();break;
  case 'simulate':
   reference='DEMO-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase().padStart(8,'0');
   date=new Date().toLocaleString('fr-FR',{timeZone:'Africa/Brazzaville'});step=3;render();break;
- case 'restart':subscriber=phone=reference=date='';offer=null;step=0;render();break;
+ case 'restart':subscriber=phone=reference=date='';offer=null;months=1;step=0;render();break;
  case 'receipt':downloadReceipt(b);break;
  }
 });
