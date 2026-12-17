@@ -48,11 +48,21 @@ function account(){return `
 <p class="privacy">${icon('lock')}${t('Vos données sont confidentielles.','Your data is confidential.')}</p>
 </form>`}
 function choose(){return `
-<h2 tabindex="-1">${t('Votre offre fibre','Your fibre plan')}</h2>
+<h2 tabindex="-1">${t('Nos offres','Our plans')}</h2>
 <p class="lead">${t('Sélectionnez votre forfait actuel pour simuler un mois de réabonnement.','Choose your current plan to simulate a one-month renewal.')}</p>
 <form id="choose" novalidate>
-<fieldset><legend>Speed Family · ${t('Internet illimité','Unlimited internet')}</legend>
-<div class="offers">${offers.map(([speed,price],i)=>`<label class="offer"><input type="radio" name="offer" value="${i}" ${i===offer?'checked':''}><span>${speed} Mb/s</span><strong>${money(price)}</strong><small>${t('par mois','per month')}</small></label>`).join('')}</div></fieldset>
+<fieldset><legend class="sr-only">Speed Family · ${t('Internet illimité','Unlimited internet')}</legend>
+<div class="offers">${offers.map(([speed,price],i)=>`
+  <label class="offer">
+    <input type="radio" name="offer" value="${i}" ${i===offer?'checked':''}>
+    <span class="offer-name">Speed Family ${speed}</span>
+    <span class="offer-price">
+      <strong>${price}<sup> FCFA</sup></strong>
+      <small>${t('par mois','per month')}</small>
+    </span>
+    <span class="offer-speed">${t('CAPACITÉ :','SPEED:')} ${speed} Mbps</span>
+  </label>`).join('')}</div></fieldset>
+<div class="payment-details">
 <label for="phone">${t('Numéro Mobile Money','Mobile Money number')}</label>
 <div class="field phone"><span class="prefix">+242</span><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 123 45 67" aria-describedby="operator error" required></div>
 <p class="error" id="error" role="alert"></p>
@@ -63,6 +73,7 @@ function choose(){return `
 <p id="detected" class="sr-only" role="status"></p>
 <button class="primary" type="submit">${t('Voir le récapitulatif','Review renewal')}</button>
 <button type="button" class="link secondary" data-go="0">${t('Modifier le numéro d’abonnement','Change subscription number')}</button>
+</div>
 </form>`}
 function rows(){
  return [[numberLabel(),subscriber],[network(),'+242 '+prettyPhone()],[t('Abonnement · 1 mois','Subscription · 1 month'),money(amount())],[t('Frais estimés (3,7 %)','Estimated fees (3.7%)'),money(fees())],[t('Total estimé','Estimated total'),money(amount()+fees())]];
