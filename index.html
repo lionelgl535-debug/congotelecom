@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/famille.png" as="image" media="(max-width:850px)">
 <link rel="preload" href="assets/famille-bureau.webp" as="image" media="(min-width:851px)">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <script defer src="app.js?v=16"></script>
 <script defer src="network.js"></script>
 </head>
@@ -26,10 +26,6 @@
 <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.25.8-1.5 1-1.5 2M12 17h.01"/></symbol>
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
 </svg>
-<header><div class="shell bar">
-<div class="brands"><a href="https://congotelecom.cg/" target="_blank" rel="noopener noreferrer"><img src="assets/speedpay.png" alt="SpeedPay by Congo Telecom" width="970" height="476"></a></div>
-<nav><button id="help" data-modal="help"><svg><use href="#headset"/></svg><span>Besoin d’aide ?</span></button><span class="divider"></span><div class="language"><svg><use href="#globe"/></svg><span id="languageText">FR</span><svg class="chevron"><use href="#down"/></svg><select aria-label="Langue" id="language"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select></div></nav>
-</div></header>
 <div class="backdrop">
 <canvas id="network" aria-hidden="true"></canvas>
 <main>
@@ -41,6 +37,10 @@
 </h1>
 </div></aside>
 <section class="panel">
+<header class="bar">
+<nav><button id="help" data-modal="help"><svg><use href="#headset"/></svg><span>Besoin d’aide ?</span></button><span class="divider"></span><div class="language"><svg><use href="#globe"/></svg><span id="languageText">FR</span><svg class="chevron"><use href="#down"/></svg><select aria-label="Langue" id="language"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select></div></nav>
+<div class="brands"><a href="https://congotelecom.cg/" target="_blank" rel="noopener noreferrer"><img src="assets/speedpay.png" alt="SpeedPay by Congo Telecom" width="970" height="476"></a></div>
+</header>
 <ol id="progress" aria-label="Étapes"></ol>
 <div id="flow"></div>
 <noscript>Activez JavaScript pour simuler votre réabonnement ou appelez le <a href="tel:2222">2222</a> pour obtenir de l’aide.</noscript>
