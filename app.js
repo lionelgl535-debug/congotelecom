@@ -199,17 +199,15 @@ async function findReceipt(form){
 }
 
 function review(){return `
-<div class="review-heading between">
-  <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
-  <span id="demoNotice">${t('Démo · Aucun débit','Demo · No charge')}</span>
-</div>
+<h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
 <div class="summary between"><div><strong>${plan()}</strong><small>${offer[0]} Mb/s · ${t('Internet illimité','Unlimited internet')}</small></div><button class="link" data-go="1">${t('Modifier','Edit')}</button></div>
 <dl>${rows().map(([k,v],i)=>`<div class="${i===4?'total':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-<button class="primary" id="simulate" aria-describedby="demoNotice">${t('Payer','Pay')}</button>
+<button class="primary" id="simulate" aria-describedby="paymentNotice">${t('Payer','Pay')}</button>
+<p id="paymentNotice">${t('Aucun débit réel','No actual charge')}</p>
 <p id="saveStatus" role="alert" class="error"></p>`}
 function completed(){return `
 <div class="success"><div class="mark">${icon('check')}</div>
-<h2 tabindex="-1">${t('Simulation terminée','Simulation complete')}</h2>
+<h2 tabindex="-1">${t('Paiement simulé avec succès','Payment simulated successfully')}</h2>
 <p class="note">${t('Aucun débit ni réabonnement réel n’a été effectué.','No payment or renewal has been made.')}</p>
 <div class="summary"><strong>${money(operatorFees(amount()).total)}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small id="receiptId">${receiptTitle(reference)}</small></div>
 <button class="primary" id="receipt">${icon('download')}${t('Télécharger le reçu PDF','Download PDF receipt')}</button>

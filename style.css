@@ -107,8 +107,7 @@ footer{text-align:center;font-size:.82rem;color:white;padding:0 12px calc(20px +
 .phone{height:52px;margin-top:8px}
 .prefix{padding-right:12px;border-right:1px solid var(--line);font-weight:650;color:var(--navy)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.review-heading{flex-wrap:wrap;gap:8px}
-#demoNotice{padding:5px 10px;border-radius:6px;background:#fff1df;color:#85400a;font-size:.77rem;font-weight:700;white-space:nowrap}
+#paymentNotice{text-align:center;margin-top:12px;color:var(--muted);font-size:.86rem}
 .summary{padding:16px;border-radius:12px;background:var(--blue-soft);margin:22px 0 16px}
 .summary small{display:block;color:#526586;font-size:.86rem}
 .summary strong{font-size:1.12rem}
@@ -120,6 +119,7 @@ dd{font-weight:700;text-align:right;white-space:nowrap}
 .note{font-size:.86rem;color:var(--muted);line-height:1.55;margin:14px 0 20px}
 .secondary{margin:16px auto 0;justify-content:center;text-align:center}
 .success{text-align:center}
+.success h2{text-wrap:balance}
 .success .note{max-width:350px;margin:16px auto 24px}
 .success .summary{margin-bottom:24px}
 .mark{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 16px;background:#e3f5ee;border-radius:50%;color:#0c8759}
