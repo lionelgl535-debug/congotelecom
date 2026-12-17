@@ -12,7 +12,6 @@ const fees = () => Math.ceil(amount()*37/1000);
 const plan = () => 'Speed Family '+offers[offer][0];
 const numberLabel = () => t('Numéro d’abonnement','Subscription number');
 const forgot = () => t('Numéro d’abonnement oublié ?','Forgot your subscription number?');
-const safeLink = (url,label,cls='link secondary') => '<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+'</a>';
 const prettyPhone = () => phone.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4');
 const providerLogo = mtn => '<img src="assets/'+(mtn?'mtn.png':'airtel.jpg')+'" width="32" height="32" alt="">';
 function translate(){
@@ -24,8 +23,6 @@ function translate(){
   $('#help').setAttribute('aria-label',$('#help span').textContent);
   $('#close').setAttribute('aria-label',t('Fermer','Close'));
   $('#progress').setAttribute('aria-label',t('Étapes','Steps'));
-  $('[data-modal=privacy]').textContent=t('Confidentialité','Privacy');
-  $('[data-modal=terms]').textContent=t('Conditions d’utilisation','Terms of use');
 }
 function render(focus=true){
   const names = en ? ['Account','Plan','Payment'] : ['Abonnement','Offre','Paiement'];
@@ -102,9 +99,7 @@ function openModal(type){
   const support='<p>'+t('Appelez le service client de Congo Telecom au ','Call Congo Telecom customer service on ')+'<a href="tel:2222">2222</a> '+t('ou écrivez à','or email')+' <a href="mailto:serviceclients@congotelecom.cg">serviceclients@congotelecom.cg</a>.</p>';
   const contents={
     help:[t('Besoin d’aide ?','Need help?'),support+'<button class="link" data-modal="forgot">'+forgot()+'</button>'],
-    forgot:[forgot(),recoveryForm()],
-    privacy:[t('Confidentialité','Privacy'),'<p>'+t('Cette simulation utilise les numéros saisis uniquement dans cet onglet. Ils sont effacés au rechargement de la page ou au début d’une nouvelle simulation.','This simulation uses the numbers you enter only in this tab. Reloading the page or starting a new simulation clears them.')+'</p><p>'+t('Le reçu téléchargé contient ces numéros. Gardez-le en lieu sûr.','The downloaded receipt contains those numbers. Keep it safe.')+'</p>'],
-    terms:[t('Conditions d’utilisation','Terms of use'),'<p>'+t('Cet outil simule le renouvellement d’un abonnement fibre existant. Il ne vérifie pas votre contrat et ne modifie pas votre offre. Le reçu de simulation ne vaut pas preuve de paiement.','This tool simulates an existing fibre subscription renewal. It does not verify your contract or change your plan. The sample receipt is not proof of payment.')+'</p><p>'+t('Les tarifs Speed Family et les frais estimés de 3,7 % sont indicatifs.','Speed Family prices and the 3.7% fee estimate are indicative.')+'</p>'+safeLink('https://congotelecom.cg/',t('Consulter les tarifs Congo Telecom','View Congo Telecom prices'))]
+    forgot:[forgot(),recoveryForm()]
   };
   const [title,body]=contents[type];
   dialog.classList.toggle('recovery-modal',type==='forgot');

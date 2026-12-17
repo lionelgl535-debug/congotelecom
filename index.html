@@ -11,8 +11,8 @@
 <link rel="preload" href="assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/famille.png" as="image" media="(max-width:850px)">
 <link rel="preload" href="assets/famille-bureau.webp" as="image" media="(min-width:851px)">
-<link rel="stylesheet" href="style.css?v=7">
-<script defer src="app.js?v=7"></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script defer src="app.js?v=8"></script>
 <script defer src="network.js"></script>
 </head>
 <body>
@@ -30,8 +30,9 @@
 <div class="brands"><a href="https://congotelecom.cg/" target="_blank" rel="noopener noreferrer"><img src="assets/speedpay.png" alt="SpeedPay by Congo Telecom" width="970" height="476"></a></div>
 <nav><button id="help" data-modal="help"><svg><use href="#headset"/></svg><span>Besoin d’aide ?</span></button><span class="divider"></span><div class="language"><svg><use href="#globe"/></svg><span id="languageText">FR</span><svg class="chevron"><use href="#down"/></svg><select aria-label="Langue" id="language"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select></div></nav>
 </div></header>
-<main>
+<div class="backdrop">
 <canvas id="network" aria-hidden="true"></canvas>
+<main>
 <div class="card">
 <aside><div class="hero-text">
 <h1 id="headline">
@@ -46,7 +47,8 @@
 </section>
 </div>
 </main>
-<footer class="shell"><span>© 2026 Congo Telecom</span><div><button data-modal="privacy">Confidentialité</button><button data-modal="terms">Conditions d’utilisation</button></div></footer>
+<footer>© 2026 Congo Telecom</footer>
+</div>
 <dialog aria-labelledby="dialogTitle"><button class="close" id="close" aria-label="Fermer"><svg><use href="#icon-close"/></svg></button><div id="modalBody"></div></dialog>
 </body>
 </html>
