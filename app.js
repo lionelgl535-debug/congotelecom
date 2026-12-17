@@ -418,17 +418,14 @@ async function downloadReceipt(button){
   text(t('RÈGLEMENT SIMULÉ','SIMULATED PAYMENT'),inner,490,13,bold);
   text(network(),inner,516,13,bold);
   text('+242 '+prettyPhone(),inner,536);
-  const totalsLeft=309;
+  const totalsLeft=268;
   text(t('Abonnement','Subscription'),totalsLeft,490,12,bold);
   text(money(subtotal),end,490,12,book,'right');
   text(t('Frais','Fees'),totalsLeft,516,12,bold);
   text(money(fees),end,516,12,book,'right');
-  text(t('Total estimé','Estimated total'),totalsLeft,542,12,bold);
-  text(money(total),end,542,12,book,'right');
-  shade(totalsLeft-10,561,right-totalsLeft+10,40,gray);
-  text(t('TOTAL PAYÉ','TOTAL PAID'),totalsLeft,586,12,bold);
-  // No funds are collected by the simulated renewal.
-  text(money(0),end,586,14,bold,'right');
+  shade(totalsLeft-10,535,right-totalsLeft+10,40,gray);
+  text(t('TOTAL PAYÉ (SIMULATION)','TOTAL PAID (SIMULATION)'),totalsLeft,560,11.5,bold);
+  text(money(total),end,560,14,bold,'right');
 
   rule(674);
   text(t('Service client','Customer service'),inner,731,13,bold);
