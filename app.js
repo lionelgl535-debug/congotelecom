@@ -22,7 +22,7 @@ const pricePeriod = () => months===1?t('par mois','per month'):t('pour ','for ')
 function operatorFees(subtotal){
   const fixed = subtotal < 10000 ? 50 : 100;
   const fees = Math.ceil(subtotal*35/1000) + fixed;
-  return {fixed,fees,total:subtotal+fees};
+  return {fees,total:subtotal+fees};
 }
 const plan = () => 'Speed Family '+offer[0];
 const numberLabel = () => t('Numéro d’abonnement','Subscription number');
@@ -94,13 +94,12 @@ function choose(){return `
 </form>`}
 function rows(){
  const subtotal=amount();
- const {fixed,fees,total}=operatorFees(subtotal);
- const feeLabel=t('Frais opérateur (3,5 % + ','Operator fees (3.5% + ')+money(fixed)+')';
+ const {fees,total}=operatorFees(subtotal);
  return [
    [numberLabel(),subscriber],
    [network(),'+242 '+prettyPhone()],
    [t('Abonnement','Subscription')+' · '+durationLabel(months),money(subtotal)],
-   [feeLabel,money(fees)],
+   [t('Frais','Fees'),money(fees)],
    [t('Total estimé','Estimated total'),money(total)]
  ];
 }
