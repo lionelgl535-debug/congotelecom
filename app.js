@@ -2,14 +2,21 @@
 const $ = s => document.querySelector(s);
 const flow = $('#flow'), dialog = $('dialog');
 const offers = [[12,15000],[60,25000],[100,35000],[220,45000]];
-let en = false, step = 0, subscriber = '', phone = '', offer = 0, reference = '', date = '';
+let en = false, step = 0, subscriber = '', phone = '', offer = null, reference = '', date = '';
 const t = (fr,eng) => en ? eng : fr;
 const icon = name => '<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
-const money = n => n.toLocaleString(en?'en-US':'fr-FR').replace(/[\u202f\xa0]/g,' ')+' FCFA';
+const formattedAmount = n => n.toLocaleString(en?'en-US':'fr-FR').replace(/[\u202f\xa0]/g,' ');
+const money = n => formattedAmount(n)+' FCFA';
 const network = () => phone.startsWith('06') ? 'MTN MoMo' : 'Airtel Money';
-const amount = () => offers[offer][1];
+// Demo only. Use the normalized identifier to repeat a simulated choice locally.
+function simulatedOffer(number){
+  let index=0;
+  for(const char of number) index=(index*31+char.charCodeAt(0))%offers.length;
+  return offers[index];
+}
+const amount = () => offer[1];
 const fees = () => Math.ceil(amount()*37/1000);
-const plan = () => 'Speed Family '+offers[offer][0];
+const plan = () => 'Speed Family '+offer[0];
 const numberLabel = () => t('Numéro d’abonnement','Subscription number');
 const forgot = () => t('Numéro d’abonnement oublié ?','Forgot your subscription number?');
 const prettyPhone = () => phone.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4');
@@ -48,21 +55,17 @@ function account(){return `
 <p class="privacy">${icon('lock')}${t('Vos données sont confidentielles.','Your data is confidential.')}</p>
 </form>`}
 function choose(){return `
-<h2 tabindex="-1">${t('Nos offres','Our plans')}</h2>
-<p class="lead">${t('Sélectionnez votre forfait actuel pour simuler un mois de réabonnement.','Choose your current plan to simulate a one-month renewal.')}</p>
+<h2 tabindex="-1">${t('Votre forfait','Your plan')}</h2>
+<p class="lead">${t('Simulation pour l’abonnement','Simulation for subscription')} <strong>${subscriber}</strong></p>
+<section class="offer" aria-labelledby="planName">
+  <h3 class="offer-name" id="planName">${plan()}</h3>
+  <div class="offer-price">
+    <strong>${formattedAmount(amount())}<sup> FCFA</sup></strong>
+    <small>${t('par mois','per month')}</small>
+  </div>
+  <p class="offer-speed">${t('CAPACITÉ :','SPEED:')} ${offer[0]} Mbps</p>
+</section>
 <form id="choose" novalidate>
-<fieldset><legend class="sr-only">Speed Family · ${t('Internet illimité','Unlimited internet')}</legend>
-<div class="offers">${offers.map(([speed,price],i)=>`
-  <label class="offer">
-    <input type="radio" name="offer" value="${i}" ${i===offer?'checked':''}>
-    <span class="offer-name">Speed Family ${speed}</span>
-    <span class="offer-price">
-      <strong>${price}<sup> FCFA</sup></strong>
-      <small>${t('par mois','per month')}</small>
-    </span>
-    <span class="offer-speed">${t('CAPACITÉ :','SPEED:')} ${speed} Mbps</span>
-  </label>`).join('')}</div></fieldset>
-<div class="payment-details">
 <label for="phone">${t('Numéro Mobile Money','Mobile Money number')}</label>
 <div class="field phone"><span class="prefix">+242</span><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="06 123 45 67" aria-describedby="operator error" required></div>
 <p class="error" id="error" role="alert"></p>
@@ -73,14 +76,13 @@ function choose(){return `
 <p id="detected" class="sr-only" role="status"></p>
 <button class="primary" type="submit">${t('Voir le récapitulatif','Review renewal')}</button>
 <button type="button" class="link secondary" data-go="0">${t('Modifier le numéro d’abonnement','Change subscription number')}</button>
-</div>
 </form>`}
 function rows(){
  return [[numberLabel(),subscriber],[network(),'+242 '+prettyPhone()],[t('Abonnement · 1 mois','Subscription · 1 month'),money(amount())],[t('Frais estimés (3,7 %)','Estimated fees (3.7%)'),money(fees())],[t('Total estimé','Estimated total'),money(amount()+fees())]];
 }
 function review(){return `
 <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
-<div class="summary between"><div><strong>${plan()}</strong><small>${offers[offer][0]} Mb/s · ${t('Internet illimité','Unlimited internet')}</small></div><button class="link" data-go="1">${t('Modifier','Edit')}</button></div>
+<div class="summary between"><div><strong>${plan()}</strong><small>${offer[0]} Mb/s · ${t('Internet illimité','Unlimited internet')}</small></div><button class="link" data-go="1">${t('Modifier','Edit')}</button></div>
 <dl>${rows().map(([k,v],i)=>`<div class="${i===4?'total':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <p class="note">${t('Cette simulation ne débite aucun compte et ne renouvelle pas votre abonnement.','This simulation will not charge your account or renew your subscription.')}</p>
 <button class="primary" id="simulate">${t('Simuler le paiement','Simulate payment')}</button>`}
@@ -159,8 +161,10 @@ flow.addEventListener('submit',e=>{
  if(step===0){
   const el=$('#subscriber'), value=el.value.replace(/\s/g,'').toUpperCase();
   if(!/^[A-Z0-9]{9}$/.test(value))return invalid(el,t('Saisissez les 9 caractères de votre numéro d’abonnement.','Enter your 9-character subscription number.'));
-  if(subscriber!==value){phone='';offer=0}
-  subscriber=value;step=1;
+  if(subscriber!==value)phone='';
+  subscriber=value;
+  offer=simulatedOffer(subscriber);
+  step=1;
  }else if(step===1){
   const el=$('#phone'),value=cleanPhone(el.value);
   if(!/^0[456]\d{7}$/.test(value))return invalid(el,t('Entrez 9 chiffres commençant par 04, 05 ou 06.','Enter 9 digits starting with 04, 05 or 06.'));
@@ -169,7 +173,6 @@ flow.addEventListener('submit',e=>{
  render();
 });
 flow.addEventListener('input',e=>{
- if(e.target.name==='offer'){offer=Number(e.target.value);return}
  e.target.removeAttribute('aria-invalid');$('#error').textContent='';
  if(e.target.id==='phone')updateProvider();
 });
@@ -186,12 +189,12 @@ document.addEventListener('click',e=>{
  case 'close':dialog.close();break;
  case 'example':
   dialog.close();
-  subscriber='123456789';phone=reference=date='';step=offer=0;
+  subscriber='123456789';phone=reference=date='';offer=null;step=0;
   render(false);$('#subscriber').focus();break;
  case 'simulate':
   reference='DEMO-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).toUpperCase().padStart(8,'0');
   date=new Date().toLocaleString('fr-FR',{timeZone:'Africa/Brazzaville'});step=3;render();break;
- case 'restart':subscriber=phone=reference=date='';offer=step=0;render();break;
+ case 'restart':subscriber=phone=reference=date='';offer=null;step=0;render();break;
  case 'receipt':downloadReceipt(b);break;
  }
 });

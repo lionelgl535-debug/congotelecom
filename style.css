@@ -89,43 +89,14 @@ footer{text-align:center;font-size:.82rem;color:white;padding:0 12px calc(20px +
 .compact ol{margin-bottom:29px}
 .compact h2,dialog h2{font-size:1.9rem}
 .compact .lead{margin:10px 0 20px;font-size:.94rem}
-/* Give the four plans the full width of the card on the offer step. */
-.card:has(#choose){grid-template-columns:minmax(0,1fr)}
-.card:has(#choose) aside{display:none}
-.panel:has(#choose) ol,.payment-details{max-width:460px;margin-inline:auto}
-.panel:has(#choose) h2,.panel:has(#choose) .lead{text-align:center}
-.panel:has(#choose) h2::after{content:"";display:block;width:50px;height:2px;margin:12px auto 0;background:#ff8200}
-.panel:has(#choose) .lead{max-width:none;margin:12px auto 27px}
-#choose fieldset{padding:0;border:0;margin:0 0 26px;min-width:0}
-.offers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.offer{--plan-blue:#005ca8;container-type:inline-size;position:relative;cursor:pointer;text-align:center;text-transform:uppercase;border:1px solid white;background:#f7f7f7;color:var(--plan-blue);transition:transform .18s,box-shadow .18s}
-.offer input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.offer-name{display:block;padding:.8em 0;background:var(--plan-blue);color:white;font-size:clamp(.69rem,7.1cqi,1.16rem);line-height:1.1;font-weight:650;letter-spacing:-.025em;transition:background .18s}
-.offer-price{display:grid;justify-items:center;gap:4px;padding:clamp(16px,12cqi,32px) 0}
-.offer-price strong{font-size:clamp(1.65rem,17cqi,2.85rem);font-weight:500;line-height:1;letter-spacing:-.065em}
-.offer-price sup{font-size:.51em;vertical-align:top;line-height:1.3;letter-spacing:-.04em}
-.offer-price small{font-size:clamp(.64rem,4.7cqi,.78rem);line-height:1.2;color:#686868;font-weight:500}
-.offer-speed{display:block;padding:1.25em 0 0;background:white;text-transform:none;font-size:clamp(.65rem,5.6cqi,.95rem);font-weight:550;color:#686868}
-.offer-speed::after{content:"";display:block;height:1px;background:#e8e8e8;margin:.8em 7% 0}
-.offer:has(:checked){z-index:1;transform:translateY(-8px) scale(1.08);box-shadow:0 7px 24px #102f5026}
-.offer:has(:checked) .offer-name{background:#ff8200}
-.offer:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px;z-index:2}
-@media(hover:hover){.offer:not(:has(:checked)):hover{z-index:2;transform:translateY(-6px);box-shadow:0 6px 20px #102f5026}}
-@media(max-width:850px){
- .offers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .offer-name{font-size:clamp(.72rem,8.1cqi,1.1rem)}
- .offer-speed{font-size:clamp(.68rem,7.4cqi,.88rem);padding-top:1em}
- .offer:has(:checked){transform:translateY(-2px) scale(1.025)}
- .panel:has(#choose) .lead{margin:10px auto 19px}
- #choose fieldset{margin-bottom:20px}
-}
-@media(min-width:851px) and (max-height:850px){
- .panel:has(#choose){padding-block:24px}
- .panel:has(#choose) ol{margin-bottom:16px}
- .panel:has(#choose) .lead{margin:8px auto 24px}
- .offer-price{padding-block:20px}
- #choose fieldset{margin-bottom:18px}
-}
+.lead strong{color:var(--blue);white-space:nowrap}
+.offer{margin:0 0 22px;text-align:center;text-transform:uppercase;overflow:hidden;border:1px solid #e6ebf0;border-radius:12px;box-shadow:0 4px 14px #102f500d}
+.offer-name{margin:0;padding:10px 8px;background:#ff8200;color:white;font-size:1.08rem;font-weight:700;letter-spacing:-.015em}
+.offer-price{display:grid;justify-items:center;gap:5px;padding:15px 0;background:#f7f7f7;color:#005ca8}
+.offer-price strong{font-size:clamp(2rem,7vw,2.45rem);font-weight:550;line-height:1;letter-spacing:-.055em}
+.offer-price sup{font-size:.51em;vertical-align:top;line-height:1.3;letter-spacing:-.035em}
+.offer-price small{font-size:.7rem;line-height:1.2;color:#686868;font-weight:550}
+.offer-speed{padding:10px 0;text-transform:none;font-size:.86rem;font-weight:550;color:var(--muted)}
 .phone{height:52px;margin-top:8px}
 .prefix{padding-right:12px;border-right:1px solid var(--line);font-weight:650;color:var(--navy)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
