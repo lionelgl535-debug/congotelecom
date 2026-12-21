@@ -13,7 +13,8 @@ create table public.speed_profiles (
  phone text not null check(phone ~ '^[+][1-9][0-9]{5,14}$'),
  email text check(length(email)<=160),
  box text not null default '' check(box='' or box ~ '^[A-Z0-9]{9}$'),
- reminders boolean not null default false
+ reminders boolean not null default false,
+ avatar text check (octet_length(avatar)<=150000 and avatar ~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$')
 );
 create table public.speed_demo_ledger (
  id uuid primary key references public.speed_profiles on delete cascade,

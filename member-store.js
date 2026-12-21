@@ -88,6 +88,18 @@ const MemberStore=(()=>{
    sessionStorage.setItem(key,id);
    return result;
  }
+ async function setAvatar(profile,avatar){
+   if(online){
+     const {user}=check(await client.auth.getUser());
+     if(user.id!==profile.id)throw Error('conflict');
+     check(await client.from('speed_profiles').update({avatar}).eq('id',user.id).select('id').single());
+     return {...profile,avatar};
+   }
+   return local('id',profile.id,p=>{
+     if(!p||sessionStorage.getItem(key)!==profile.id)throw Error('conflict');
+     return {...p,avatar};
+   });
+ }
  async function purchase(profile,order){
    if(online){
      if(check(await client.auth.getUser()).user.id!==profile.id)throw Error('conflict');
@@ -112,5 +124,5 @@ const MemberStore=(()=>{
    if(online)throw Error('config');
    await local('id',profile.id,()=>null);await logout();
  }
- return {online,init,request,verify,save,purchase,logout,google,remove};
+ return {online,init,request,verify,save,setAvatar,purchase,logout,google,remove};
 })();

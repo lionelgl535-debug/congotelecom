@@ -15,6 +15,10 @@ set test.uid='${who}';`);
 await db.exec(await readFile(new URL('../backend/accounts.sql',import.meta.url),'utf8'));
 await db.exec(`set role authenticated;
 insert into public.speed_profiles values('${who}','Aline','Exemple','CG','Brazzaville','+242061234567','a@example.com','',true);`);
+await sql("update public.speed_profiles set avatar='data:image/jpeg;base64,/9j/2Q=='");
+assert.equal((await sql('select avatar from public.speed_profiles'))[0].avatar,'data:image/jpeg;base64,/9j/2Q==');
+await assert.rejects(sql("update public.speed_profiles set avatar='https://test.invalid/image'"));
+await sql('update public.speed_profiles set avatar=null');
 for(let i=0;i<7;i++){
  await sql(`select public.record_speed_demo(${i},'123456789',1,'SP-ABCD1234-00000${i+1}')`);
  const [{count,history}]=await sql('select * from public.speed_demo_ledger');

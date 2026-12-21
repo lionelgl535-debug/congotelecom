@@ -20,10 +20,86 @@ const Members=(()=>{
  function localNote(){
    return store.online?'':`<p class="sandbox-note">${t('Démo sur cet appareil. Utilisez des données fictives. Aucun e-mail ni SMS ne sera envoyé.','Local demo. Use fictional details. No email or SMS will be sent.')}</p>`;
  }
+ function avatarUrl(value){
+   return typeof value==='string'&&value.length<=150000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value)?value:'';
+ }
  function status(){
-   const title=member?t('Mon compte','My account'):t('Se connecter','Sign in');
-   $('#memberMenu span').textContent=title;
-   $('#memberMenu').setAttribute('aria-label',title);
+   const menu=$('#memberMenu');
+   menu.hidden=!member;
+   $('.member-divider').hidden=!member;
+   const title=t('Mon compte','My account');
+   menu.querySelector('span').textContent=title;
+   menu.setAttribute('aria-label',title);
+   const src=avatarUrl(member?.avatar);
+   menu.querySelector('img')?.remove();
+   if(src){
+     const img=new Image();
+     img.alt='';img.src=src;menu.prepend(img);
+   }
+ }
+ const photoLabel=()=>member.avatar?t('Modifier la photo','Change photo'):t('Ajouter une photo','Add a photo');
+ function photoControls(p){
+   const src=avatarUrl(p.avatar);
+   const initials=[p.firstname,p.lastname].map(n=>Array.from(n)[0]).join('').toUpperCase();
+   return `<div class="photo-row">
+    <button type="button" class="photo-picker" data-member="pickPhoto" aria-label="${photoLabel()}">
+      <span id="portrait">${src?'<img src="'+src+'" alt="">':escape(initials)}</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <div class="member-summary"><strong>${escape(p.firstname+' '+p.lastname)}</strong>
+      <small>${escape(p.city)} · ${escape(region(p.country))}</small>
+      <small>${escape(p.phone)}${p.email?' · '+escape(p.email):''}</small>
+      <div class="photo-actions">
+        <button type="button" class="link" data-member="pickPhoto">${photoLabel()}</button>
+        ${src?'<button type="button" class="link" data-member="removePhoto">'+t('Retirer','Remove')+'</button>':''}
+      </div>
+    </div></div>
+    <input id="profilePhoto" type="file" hidden accept="image/jpeg,image/png,image/webp">
+    <p id="photoStatus" role="status"></p>`;
+ }
+ async function previewPhoto(input){
+   const file=input.files[0];input.value='';
+   if(!file||!member)return;
+   const note=$('#photoStatus');
+   if(file.size>8*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){
+     note.textContent=t('Choisissez une image JPG, PNG ou WebP de 8 Mo maximum.','Choose a JPG, PNG or WebP up to 8 MB.');
+     return;
+   }
+   const url=URL.createObjectURL(file);
+   try{
+     const image=new Image();image.src=url;
+     await image.decode();
+     if(!input.isConnected||!dialog.open)return;
+     const size=Math.min(image.naturalWidth,image.naturalHeight);
+     const canvas=document.createElement('canvas');
+     canvas.width=canvas.height=256;
+     const ctx=canvas.getContext('2d');
+     ctx.fillStyle='#fff';ctx.fillRect(0,0,256,256);
+     ctx.imageSmoothingQuality='high';
+     ctx.drawImage(image,(image.naturalWidth-size)/2,(image.naturalHeight-size)/2,size,size,0,0,256,256);
+     // Only the square thumbnail is retained. The original file and its metadata stay out of storage.
+     const src=avatarUrl(canvas.toDataURL('image/jpeg',.86));
+     if(!src)throw Error('photo');
+     const img=new Image();img.alt=t('Aperçu de la photo','Photo preview');img.src=src;
+     $('#portrait').replaceChildren(img);
+     note.textContent='';
+     $('.photo-actions').innerHTML=`<button type="button" class="link" data-member="savePhoto">${t('Enregistrer','Save')}</button>
+      <button type="button" class="link" data-member="profile">${t('Annuler','Cancel')}</button>`;
+     $('[data-member="savePhoto"]').focus();
+   }catch{
+     note.textContent=t('Image illisible. Choisissez une autre photo.','Cannot read this image. Choose another photo.');
+   }finally{URL.revokeObjectURL(url)}
+ }
+ async function savePhoto(src){
+   const p=member;
+   if(!p||!dialog.open)return;
+   const next=await store.setAvatar(p,src);
+   if(member!==p)return;
+   member=next;status();
+   if(dialog.open&&$('#profilePhoto')){
+     profile();
+     $('#photoStatus').textContent=src?t('Photo enregistrée.','Photo saved.'):t('Photo retirée.','Photo removed.');
+   }
  }
  function entry(){
    if(!member)return `<div class="join-row"><button type="button" data-member="login">${t('Se connecter','Sign in')}</button><span></span><button type="button" data-member="register">${t('Créer un compte','Create account')}</button></div>`;
@@ -150,7 +226,7 @@ const Members=(()=>{
    const dates=Membership.reminders(p.expiry);
    const history=p.history.map(o=>`<div class="purchase"><span>${day(o.day)} · ${durationLabel(o.months)}<small>${escape(o.reference)}</small></span><strong>${money(o.total)}</strong></div>`).join('');
    display(t('Mon compte','My account'),`
-    <div class="member-summary"><strong>${escape(p.firstname+' '+p.lastname)}</strong><small>${escape(p.city)} · ${escape(region(p.country))}</small><small>${escape(p.phone)}${p.email?' · '+escape(p.email):''}</small></div>
+    ${photoControls(p)}
     <div class="rewards"><div><b>${t('Achats simulés','Simulated purchases')} · ${p.count}</b><strong>${reward()}</strong></div>
     <div class="track">${Array.from({length:6},(_,i)=>'<i class="'+(i<p.count%6?'earned':'')+'"></i>').join('')}</div>
     <small>${t('15 % sur le 6ᵉ réabonnement de chaque cycle.','15% off every sixth renewal.')}</small></div>
@@ -172,7 +248,11 @@ const Members=(()=>{
  }
  async function click(name){
    switch(name){
-    case 'menu':if(member)return profile();if(pending)return complete(pending);name='login';break;
+    case 'profile':
+    case 'menu':if(member)return profile();if(pending)return complete(pending);return;
+    case 'pickPhoto':if(member)$('#profilePhoto').click();return;
+    case 'savePhoto':return savePhoto($('#portrait img').src);
+    case 'removePhoto':return savePhoto(null);
     case 'example':draft={firstname:'Aline',lastname:'Exemple',city:'Brazzaville',country:'CG',phoneInput:'061234567',email:'aline@example.com',box:'123456789'};return form(true);
     case 'google':return store.google();
     case 'renew':dialog.close();return resetCheckout();
@@ -184,7 +264,8 @@ const Members=(()=>{
     case 'delete':return display(t('Supprimer le profil local ?','Delete local profile?'),action('erase',t('Confirmer la suppression','Confirm deletion'))+action('menu',t('Annuler','Cancel')));
     case 'erase':await store.remove(member);return activate(null);
    }
-   draft={};pending=null;form(name==='register');
+   if(pending)return complete(pending);
+   draft={};form(name==='register');
  }
  async function guarded(fn){
    if(locked||saving)return;
@@ -197,6 +278,7 @@ const Members=(()=>{
    document.addEventListener('click',e=>{const b=e.target.closest('[data-member]');if(b)guarded(()=>click(b.dataset.member))});
    dialog.addEventListener('close',()=>{dialog.classList.remove('member-dialog');draft={};challenge=null});
    dialog.addEventListener('change',e=>{
+     if(e.target.id==='profilePhoto')return guarded(()=>previewPhoto(e.target));
      const f=e.target.form;
      if(e.target.id==='memberCountry')cityOptions(true);
      if(e.target.name==='via'){

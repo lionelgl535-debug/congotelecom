@@ -314,3 +314,25 @@ aside::before{content:"";display:block;pointer-events:none}
 .member-form input[list]::-webkit-calendar-picker-indicator{opacity:1}
 #modalBody[aria-busy="true"] .primary{opacity:.72;cursor:progress}
 @media(max-width:590px){.member-dialog input:not([type=radio],[type=checkbox]),.member-dialog select{font-size:16px}}
+
+/* The account button is hidden until a session has been restored. */
+#memberMenu[hidden],.member-divider[hidden],#profilePhoto[hidden],#memberMenu img+svg{display:none}
+#memberMenu img{width:32px;height:32px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #006ca930}
+.photo-row{display:flex;align-items:center;gap:18px}
+.photo-row .member-summary{min-width:0}
+.photo-picker{position:relative;flex:none;border-radius:50%}
+#portrait{width:78px;height:78px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:1.35rem;font-weight:750}
+#portrait img{width:100%;height:100%;object-fit:cover}
+.photo-picker svg{position:absolute;right:-1px;bottom:0;background:var(--blue);border:2px solid white;color:white;width:28px;height:28px;border-radius:50%;padding:4px}
+.photo-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;margin-top:3px}
+.photo-actions .link{font-size:.82rem;min-height:26px;text-align:left}
+.photo-actions .link+.link{color:var(--muted)}
+#photoStatus:empty{display:none}
+#photoStatus{margin:10px 0;color:var(--blue);font-size:.82rem}
+@media(max-width:590px){
+ #memberMenu img{width:28px;height:28px}
+ .photo-row{gap:12px;align-items:flex-start}
+ #portrait{width:58px;height:58px;font-size:1.1rem}
+ .photo-picker svg{width:24px;height:24px}
+ .photo-actions{gap:3px 10px}
+}
