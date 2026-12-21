@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.PW=["Angaur State","Imeong Hamlet","Kayangel","Kloulklubed","Koror","Koror Town","Medalaii Hamlet","Melekeok Village","Mengellang","Ngardmau","Ngchemiangel","Ngchesar Hamlet","Ngerbeched Hamlet","Ngerchemai Hamlet","Ngereklmadel","Ngerkeai","Ngermid Hamlet","Ngerulmud","Ngetkib","Sonsorol Village","Tobi Village","Ulimang"];

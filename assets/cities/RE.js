@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.RE=["Bras-Panon","Cilaos","Entre-Deux","L'Étang-Salé","La Mare","La Montagne","La Plaine-des-Palmistes","La Possession","Le Port","Le Tampon","Les Avirons","Les Trois-Bassins","Petite-Île","Piton Saint-Leu","Saint-André","Saint-Benoît","Saint-Denis","Saint-Joseph","Saint-Leu","Saint-Louis","Saint-Paul","Saint-Philippe","Saint-Pierre","Sainte-Marie","Sainte-Rose","Sainte-Suzanne","Salazie","Vincendo"];

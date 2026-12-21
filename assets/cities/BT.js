@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.BT=["Autsho","Daga","Daphu","Gasa","Geylegphug","Ha","Jakar","Laya","Lhuentse","Lungtenzampa","Mebisa","Mongar","Pajo","Panbang","Paro","Pemagatshel","Phuntsholing","Punākha","Samdrup Jongkhar","Samtengang","Samtse","Sarpang","Shemgang","Thimphu","Trashi Yangtse","Trashigang","Trongsa","Tsimasham","Tsirang","Ura","Wangdue Phodrang"];

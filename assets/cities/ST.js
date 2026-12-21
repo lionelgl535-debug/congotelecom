@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.ST=["Agua Porca","Almas","Almeirim","Bombom","Changra","Cova Barro","Dona Eugénia","Folha Fede","Guadalupe","Lemos","Micolo","Micondo","Neves","Pantufo","Piedade","Ribeira Afonso","Riboque","Riboque Santana","Rosema","Santo Amaro","Santo António","São João dos Angolares","São Marçal","São Tomé","Trindade","Água Izé"];

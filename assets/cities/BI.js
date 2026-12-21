@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.BI=["Bubanza","Buganda","Bujumbura","Bururi","Bwambarangwe","Cankuzo","Cendajuru","Cibitoke","Gatumba","Gitega","Giteranyi","Isale","Kanyosha","Karusi","Kayanza","Kayogoro","Kirundo","Mabanda","Makamba","Matana","Mpanda","Mugongomanga","Muramvya","Muyinga","Muzinda","Mwaro","Ngozi","Rumonge","Rutana","Ruyigi","Vyanda","Zanandore"];

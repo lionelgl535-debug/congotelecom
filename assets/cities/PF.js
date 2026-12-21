@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.PF=["Afaahiti","Afareaitu","Anau","Arue","Atuona","Faaa","Faanui","Faone","Fare","Fitii","Haapiti","Hitiaa","Mahina","Moerai","Otepa","Otutara","Paea","Paopao","Papao","Papeete","Papetoai","Pirae","Pueu","Punaauia","Rikitea","Taiohae","Tapuarava","Taunoa","Tautira","Teahupoo","Teavaro","Tevaitoa","Tiarei","Tohautu","Uturoa","Vairao","Vaitape","Vaitoare"];

@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.IS=["Akranes","Akureyri","Borgarnes","Dalvík","Egilsstaðir","Eskifjörður","Garðabær","Garður","Grindavík","Hafnarfjörður","Hveragerði","Hvolsvöllur","Höfn","Keflavík","Kópavogur","Laugar","Mosfellsbær","Neskaupstaður","Norðurþing","Reykjanesbær","Reykjavík","Reyðarfjörður","Sandgerði","Sauðárkrókur","Selfoss","Seltjarnarnes","Siglufjörður","Stykkishólmur","Vestmannaeyjar","Vogar","Álftanes","Ísafjörður","Ólafsvík","Þorlákshöfn"];

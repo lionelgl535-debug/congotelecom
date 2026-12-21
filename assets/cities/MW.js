@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.MW=["Balaka","Blantyre","Chikwawa","Chipeni","Chipoka","Chiradzulu","Chisumulu","Chitipa","Dedza","Dowa","Karonga","Kasungu","Likoma","Lilongwe","Livingstonia","Liwonde","Luchenza","Machinga","Makata","Mangochi","Mchinji","Monkey Bay","Mponela","Mulanje","Mwanza","Mzimba","Mzuzu","Neno","Ngabu","Nkhata Bay","Nkhotakota","Nsanje","Ntcheu","Ntchisi","Phalombe","Rumphi","Salima","Thyolo","Zomba"];

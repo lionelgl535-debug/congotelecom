@@ -22,7 +22,7 @@ html=re.sub(r'<link rel="preload".*?>|<script defer.*?</script>','',html)
 html=re.sub(r'<link rel="stylesheet" href="style.css[^"]*">',lambda m:'<style>'+read('style.css')+'</style>',html)
 for name in ['speedpay.png','famille.png','famille-bureau.webp','internet-illimite.svg','jakarta.woff2']:
     html=html.replace('assets/'+name,uri(name))
-embedded=script(read('assets/pdf-lib.min.js').split('//# sourceMappingURL=')[0])+script(read('assets/places.js'))
+embedded=script(read('assets/pdf-lib.min.js').split('//# sourceMappingURL=')[0])+script('\n'.join(f.read_text() for f in sorted((assets/'cities').glob('*.js'))))
 for name in scripts:
     js=read(name)
     if name=='account-config.js':
@@ -39,7 +39,7 @@ archive=root.parent/'Congo-Telecom.zip'
 with ZipFile(archive,'w',ZIP_DEFLATED) as out:
     for name in ['index.html','style.css',*scripts]:
         if not name.startswith('assets/'):out.write(root/name,name)
-    for path in assets.glob('*'):
-        if path.is_file():out.write(path,'assets/'+path.name)
+    for path in assets.rglob('*'):
+        if path.is_file():out.write(path,path.relative_to(root))
 with ZipFile(archive) as z:assert z.testzip() is None and 'members.js' in z.namelist()
 shutil.copyfile(archive,root.parent/'Yano-Congo-Telecom.zip')

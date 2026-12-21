@@ -15,7 +15,7 @@ const output=require('node:fs').mkdtempSync(require('node:path').join(require('n
  const code=async()=>{await p.fill('[name=token]',await p.innerText('#previewCode'));await p.click('#checkCode .primary')};
  await click('register');await p.waitForSelector('#cityChoices option',{state:'attached'});
  assert.ok(await p.locator('#memberCountry option').count()>=240);assert.equal(await p.innerText('#dial'),'+242');
- await p.selectOption('#memberCountry','FR');assert.equal(await p.innerText('#dial'),'+33');assert.ok(await p.locator('#cityChoices option[value="Paris"]').count());
+ await p.selectOption('#memberCountry','FR');assert.equal(await p.innerText('#dial'),'+33');await p.waitForSelector('#cityChoices option[value="Paris"]',{state:'attached'});assert.ok(await p.locator('#cityChoices option[value="Paris"]').count());
  await click('example');await shot('signup');await p.check('[name=reminders]');
  await p.click('#memberForm .primary');await p.fill('[name=token]','0000000');await p.click('#checkCode .primary');await p.waitForSelector('#memberError:not(:empty)');
  await code();await p.waitForSelector('.member-strip');

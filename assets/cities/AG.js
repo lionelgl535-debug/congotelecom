@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.AG=["All Saints","Barbuda Parish","Bolands","Codrington","Falmouth","Freetown","Jacks Hill","Liberta","New Winthorpes","Parham","Piggotts","Potters Village","Saint John’s","St. George Parish","St. Mary Parish","St. Paul Parish","St. Peter Parish","St. Philip Parish","Sugar Factory","Swetes","Willikies"];

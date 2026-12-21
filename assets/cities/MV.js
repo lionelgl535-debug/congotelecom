@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.MV=["Dhihdhoo","Eydhafushi","Felidhoo","Fonadhoo","Funadhoo","Fuvahmulah","Gadhdhoo","Guraidhoo","Hithadhoo","Hulhumale","Kudahuvadhoo","Kulhudhuffushi","Maafushi","Madifushi","Mahibadhoo","Male","Manadhoo","Meedhoo","Muli","Naifaru","Nilandhoo","Open Stage","Thinadhoo","Thulusdhoo","Un’goofaaru","Vaadhoo","Veymandoo","Viligili","Vilufushi"];

@@ -1,6 +1,7 @@
 'use strict';
 const Members=(()=>{
- let member=null,challenge=null,draft={},pending=null,loading,locked=false;
+ let member=null,challenge=null,draft={},pending=null,locked=false;
+ const cityLoads=new Map();
  const store=MemberStore;
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const countries=libphonenumber.getCountries();
@@ -59,6 +60,15 @@ const Members=(()=>{
    $('#memberForm [name=phoneInput]').placeholder=id==='CG'?'06 123 45 67':'';
    if(clear)$('#memberCity').value='';
    const cities=window.speedPlaces?.[id]||[];
+   if(!cities.length&&countries.includes(id)){
+     $('#cityChoices').replaceChildren();
+     $('#memberCity').placeholder=t('Saisir une ville','Enter a city');
+     if(!cityLoads.has(id))cityLoads.set(id,load('assets/cities/'+id+'.js'));
+     cityLoads.get(id).then(()=>{
+       if($('#memberCity')&&$('#memberCountry').value===id&&window.speedPlaces?.[id]?.length)cityOptions(false);
+     }).catch(()=>cityLoads.delete(id));
+     return;
+   }
    $('#cityChoices').innerHTML=cities.map(v=>'<option value="'+escape(v)+'"></option>').join('');
    $('#memberCity').placeholder=cities.length?t('Choisir ou saisir une ville','Select or enter a city'):t('Saisir une ville','Enter a city');
  }
@@ -84,11 +94,7 @@ const Members=(()=>{
    if(!register)return;
    if(completing&&pending.verifiedEmail)$('#memberForm [name=email]').readOnly=true;
    if(!store.online&&Object.keys(draft).length===0)$('#memberForm').insertAdjacentHTML('afterbegin',`<button class="link" type="button" data-member="example">${t('Utiliser un profil fictif','Use sample details')}</button>`);
-   if(window.speedPlaces)cityOptions(false);
-   else {
-     loading??=load('assets/places.js');
-     loading.then(()=>{if($('#memberCity'))cityOptions(false)}).catch(()=>{loading=null;if($('#memberCity'))cityOptions(false)});
-   }
+   cityOptions(false);
  }
  function normalized(number,country){
    const raw=number.trim();

@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.AI=["Blowing Point Village","East End Village","Farrington","George Hill","Island Harbour","North Hill Village","North Side","Sandy Ground Village","Sandy Hill","South Hill Village","Stoney Ground","The Quarter","The Valley","West End Village"];

@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.SC=["Anse Boileau","Anse Royale","Anse aux Pins","Baie Lazare","Baie Sainte Anne","Beau Vallon","Bel Air","Bel Ombre","Cascade","English River","Glacis","Grand'Anse","La Digue","La Passe","Les Mamelles","Mont Buxton","Mont Fleuri","Perseverance","Plaisance","Pointe La Rue","Port Glaud","Roche Caïman","Saint Louis","Takamaka","Victoria"];

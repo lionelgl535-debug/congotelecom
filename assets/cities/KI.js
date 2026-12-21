@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.KI=["Ambo Village","Bairiki Village","Banana","Banana Village","Banraeaba Village","Betio Village","Bikenibeu Village","Bonriki Village","Buota Village","Eita Village","London Village","Makin Village","Napari Village","Nawerewere Village","Rawannawi Village","Tabwakea Village","Tarawa","Teaoraereke Village","Temaiku Village"];

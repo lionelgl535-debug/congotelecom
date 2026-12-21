@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.WS=["Afega","Apia","Asau","Falefa","Faleula","Fasito‘outa","Gataivai","Lauli’i","Leulumoega","Lotofagā","Lufilufi","Malie","Matavai","Moata‘a","Mulifanua","Nofoali‘i","Palauli","Safotu","Safotulafai","Sale’imoa","Samamea","Sapulu","Satapuala","Satupa‘itea","Siusega","Si’umu","Solosolo","Tuana‘i","Vailoa","Vaimoso","Vaitele","Vaiusu"];

@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.LC=["Anse Ger","Anse La Raye","Au Leon","Augier","Bagatelle","Balata","Beauséjour","Bexon","Bisee","Bocage","Cabiche","Canaries","Cantonement","Castries","Choiseul","Ciceron","Corinthe","Dennery","Entrepôt","Forestière","Grande Rivière","Gros Islet","La Clery","La Pointe","La Resource","Laborie","L’Abbayée","Micoud","Mon Repos","Monchy","Morne Doudon","Pavée","Pierrot","Praslin","Soufrière","Ti Rocher","Vieux Fort"];

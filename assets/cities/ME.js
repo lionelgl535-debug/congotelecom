@@ -1,0 +1,2 @@
+/* GeoNames CC BY 4.0 | see ../geonames-SOURCE.txt */
+window.speedPlaces??={};window.speedPlaces.ME=["Andrijevica","Bar","Berane","Bijela","Bijelo Polje","Budva","Cetinje","Danilovgrad","Dobrota","Golubovci","Goričani","Gusinje","Herceg Novi","Ibarac","Igalo","Kolašin","Kotor","Lipci","Mataguži","Mojanovići","Mojkovac","Nikšić","Petnjica","Petrovac na Moru","Pešca","Plav","Pljevlja","Plužine","Podgorica","Prčanj","Risan","Rožaje","Spuž","Stari Bar","Sutomore","Tivat","Tuzi","Ulcinj","Šavnik","Šušanj","Žabljak"];
