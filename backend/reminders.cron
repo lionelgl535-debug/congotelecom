@@ -1,0 +1,2 @@
+# /etc/cron.d/speedpay, server timezone UTC. Keep secrets outside the web directory.
+15 8-18 * * * speedpay /usr/bin/node --env-file=/etc/speedpay/reminders.env /opt/speedpay/reminders.mjs

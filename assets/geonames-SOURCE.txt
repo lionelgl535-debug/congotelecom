@@ -1,0 +1,6 @@
+Places from GeoNames (https://www.geonames.org/), via cities.json 1.1.67
+(https://github.com/lutangar/cities.json) and the CG.txt extract,
+https://download.geonames.org/export/dump/CG.zip, CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Filtered by country, names only, with duplicate names merged and a few
+local spellings and territory capitals added. Not a complete census.

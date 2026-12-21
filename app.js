@@ -32,10 +32,12 @@ let months = 1;
 const durationLabel = n => n+' '+t('mois',n===1?'month':'months');
 const amount = () => offer[1]*months;
 const pricePeriod = () => months===1?t('par mois','per month'):t('pour ','for ')+durationLabel(months);
-function operatorFees(subtotal){
-  const fixed = subtotal < 10000 ? 50 : 100;
-  const fees = Math.ceil(subtotal*35/1000) + fixed;
-  return {fees,total:subtotal+fees};
+let receiptQuote=null,receiptName='';
+const quote=()=>Membership.quote(amount(),Members.user?.count||0);
+function resetCheckout(){
+  subscriber=Members.user?.box||'';
+  offer=null;months=1;phone=reference=date=receiptName='';receiptQuote=null;
+  step=0;render(false);
 }
 const plan = () => 'Speed Family '+offer[0];
 const numberLabel = () => t('Numéro d’abonnement','Subscription number');
@@ -43,6 +45,7 @@ const forgot = () => t('Numéro d’abonnement oublié ?','Forgot your subscript
 const prettyPhone = () => phone.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4');
 const providerLogo = mtn => '<img src="assets/'+(mtn?'mtn.png':'airtel.jpg')+'" width="32" height="32" alt="">';
 function translate(){
+  Members.status();
   document.documentElement.lang=en?'en':'fr';
   document.title=t('Réabonnement','Renewal')+' Congo Telecom';
   $('#languageText').textContent=en?'EN':'FR';
@@ -66,6 +69,7 @@ function render(focus=true){
 }
 function account(){return `
 <h2 tabindex="-1">${t('Réabonnez-vous','Renew your plan')}</h2>
+${Members.user?Members.entry():''}
 <form id="account" novalidate>
 <label for="subscriber">${numberLabel()}</label>
 <input id="subscriber" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="${t('saisissez votre numéro d’abonnement','enter your subscription number')}" aria-describedby="formatHint error" required>
@@ -74,14 +78,15 @@ function account(){return `
 <button class="link forgot" type="button" data-modal="forgot">${icon('question')}${forgot()}</button>
 <button class="primary" type="submit">${t('Continuer','Continue')}</button>
 <p class="privacy">${icon('lock')}${t('Vos données sont confidentielles.','Your data is confidential.')}</p>
-</form>`}
+</form>${Members.user?'':Members.entry()}`}
 function choose(){return `
 <h2 tabindex="-1">${t('Votre forfait','Your plan')}</h2>
 <p class="lead">${t('N° d’abonnement','Subscription number')} <strong>${subscriber}</strong></p>
+${quote().discount?'<div class="reward-applied">'+t('Fidélité · 15 % de remise sur cet abonnement','Loyalty · 15% off this renewal')+'</div>':''}
 <section class="offer" aria-labelledby="planName">
   <h3 class="offer-name" id="planName">${plan()}</h3>
   <div class="offer-price" aria-live="polite" aria-atomic="true">
-    <strong><span id="planAmount">${formattedAmount(amount())}</span><sup> FCFA</sup></strong>
+    <strong><span id="planAmount">${formattedAmount(quote().net)}</span><sup> FCFA</sup></strong>
     <small id="pricePeriod">${pricePeriod()}</small>
   </div>
   <p class="offer-speed">${t('CAPACITÉ :','SPEED:')} ${offer[0]} Mbps</p>
@@ -107,11 +112,12 @@ function choose(){return `
 </form>`}
 function rows(){
  const subtotal=amount();
- const {fees,total}=operatorFees(subtotal);
+ const {discount,fees,total}=quote();
  return [
    [numberLabel(),subscriber],
    [network(),'+242 '+prettyPhone()],
    [t('Abonnement','Subscription')+' · '+durationLabel(months),money(subtotal)],
+   ...(discount?[[t('Remise fidélité (15 %)','Loyalty discount (15%)'),'- '+money(discount)]]:[]),
    [t('Frais','Fees'),money(fees)],
    [t('Total estimé','Estimated total'),money(total)]
  ];
@@ -158,16 +164,20 @@ async function completeRenewal(){
  if(saving)return;
  saving=true;
  const created=new Date().toLocaleString('fr-FR',{timeZone:'Africa/Brazzaville'});
- const record={created,speed:offer[0],months,operator:network(),total:operatorFees(amount()).total};
+ const bill=quote();
+ const record={created,speed:offer[0],months,operator:network(),total:bill.total};
+ const name=Members.user?[Members.user.firstname,Members.user.lastname].join(' '):'';
  $('#flow').inert=true;
  $('#progress').inert=true;
  $('#language').disabled=true;
  try{
-  reference=await receiptRegister(record);
+  const id=await receiptRegister(record);
+  await Members.record({reference:id,day:Membership.today(),box:subscriber,months,total:bill.total,discount:bill.discount});
+  reference=id;receiptQuote=bill;receiptName=name;
   date=created;
   step=3;
  }catch{
-  $('#saveStatus').textContent=storageError();
+  $('#saveStatus').textContent=Members.user?t('Impossible de confirmer cet achat. Rechargez la page pour actualiser votre compte.','Could not confirm purchase. Reload to refresh your account.'):storageError();
  }finally{
   saving=false;
   $('#flow').inert=false;
@@ -206,7 +216,7 @@ async function findReceipt(form){
 function review(){return `
 <h2 tabindex="-1">${t('Récapitulatif','Renewal summary')}</h2>
 <div class="summary between"><div><strong>${plan()}</strong><small>${offer[0]} Mb/s · ${t('Internet illimité','Unlimited internet')}</small></div><button class="link" data-go="1">${t('Modifier','Edit')}</button></div>
-<dl>${rows().map(([k,v],i)=>`<div class="${i===4?'total':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+<dl>${rows().map(([k,v],i,lines)=>`<div class="${i===lines.length-1?'total':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <button class="primary" id="simulate" aria-describedby="paymentNotice">${t('Payer','Pay')}</button>
 <p id="paymentNotice">${t('Aucun débit réel','No actual charge')}</p>
 <p id="saveStatus" role="alert" class="error"></p>`}
@@ -214,7 +224,7 @@ function completed(){return `
 <div class="success"><div class="mark">${icon('check')}</div>
 <h2 tabindex="-1">${t('Paiement simulé avec succès','Payment simulated successfully')}</h2>
 <p class="note">${t('Aucun débit ni réabonnement réel n’a été effectué.','No payment or renewal has been made.')}</p>
-<div class="summary"><strong>${money(operatorFees(amount()).total)}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small id="receiptId">${receiptTitle(reference)}</small></div>
+<div class="summary"><strong>${money(receiptQuote.total)}</strong><small>${plan()} · ${durationLabel(months)} · ${network()}</small><small id="receiptId">${receiptTitle(reference)}</small></div>
 <button class="primary" id="receipt">${icon('download')}${t('Télécharger le reçu PDF','Download PDF receipt')}</button>
 <p id="pdfStatus" role="status" class="error"></p>
 <button class="link secondary" data-modal="lookup">${t('Retrouver un reçu','Find a receipt')}</button>
@@ -290,6 +300,7 @@ flow.addEventListener('submit',e=>{
   if(!/^[A-Z0-9]{9}$/.test(value))return invalid(el,t('Saisissez les 9 caractères de votre numéro d’abonnement.','Enter your 9-character subscription number.'));
   if(subscriber!==value){phone='';months=1}
   subscriber=value;
+  if(!phone&&/^\+2420[456]\d{7}$/.test(Members.user?.phone||''))phone=Members.user.phone.slice(4);
   offer=simulatedOffer(subscriber);
   step=1;
  }else if(step===1){
@@ -302,7 +313,7 @@ flow.addEventListener('submit',e=>{
 flow.addEventListener('input',e=>{
  if(e.target.id==='duration'){
   months=Number(e.target.value);
-  $('#planAmount').textContent=formattedAmount(amount());
+  $('#planAmount').textContent=formattedAmount(quote().net);
   $('#pricePeriod').textContent=pricePeriod();
   return;
  }
@@ -325,7 +336,7 @@ document.addEventListener('click',e=>{
   subscriber='123456789';phone=reference=date='';offer=null;months=1;step=0;
   render(false);$('#subscriber').focus();break;
  case 'simulate':completeRenewal();break;
- case 'restart':subscriber=phone=reference=date='';offer=null;months=1;step=0;render();break;
+ case 'restart':resetCheckout();$('#subscriber').focus();break;
  case 'receipt':downloadReceipt(b);break;
  }
 });
@@ -378,7 +389,7 @@ async function downloadReceipt(button){
    start:{x:left,y:height-top},end:{x:right,y:height-top},thickness,color:black
   });
   const shade=(x,top,w,h,color)=>page.drawRectangle({x,y:height-top-h,width:w,height:h,color});
-  const subtotal=amount(),{fees,total}=operatorFees(subtotal);
+  const {gross:subtotal,discount,fees,total}=receiptQuote;
   pdf.setTitle(t('Reçu de démonstration','Demo receipt')+' · '+reference);
 
   // Header and original, uncropped SpeedPay artwork.
@@ -394,9 +405,25 @@ async function downloadReceipt(button){
   text('SpeedPay',inner,270);
   text(t('Réabonnement fibre','Fibre renewal'),inner,288);
   text(t('DESTINATAIRE','RECIPIENT'),end,225,12,bold,'right');
-  text(t('Abonné n° ','Subscriber No. ')+subscriber,end,250,14,bold,'right');
-  text(plan(),end,270,12,book,'right');
-  text(t('Durée','Duration')+' · '+durationLabel(months),end,288,12,book,'right');
+  if(receiptName){
+    const name=receiptName.replace(/[\u0000-\u001f\u007f]/g,' ').trim();
+    try{
+      const size=Math.min(14,232/bold.widthOfTextAtSize(name,1));
+      if(size<9)throw Error('wide');
+      text(name,end,249,size,bold,'right');
+    }catch{
+      // Preserve names outside the standard PDF font's character set.
+      const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=110;
+      const ctx=canvas.getContext('2d');ctx.font='bold 55px Georgia, serif';ctx.textAlign='right';
+      ctx.fillText(name,996,77,991);
+      const bitmap=await pdf.embedPng(canvas.toDataURL());
+      page.drawImage(bitmap,{x:end-240,y:height-257,width:240,height:26});
+    }
+  }
+  const offset=receiptName?18:0;
+  text(t('Abonné n° ','Subscriber No. ')+subscriber,end,250+offset,receiptName?12:14,bold,'right');
+  text(plan(),end,270+offset,12,book,'right');
+  text(t('Durée','Duration')+' · '+durationLabel(months),end,288+offset,12,book,'right');
 
   const monthly=291,period=389;
   shade(left,337,right-left,33,gray);
@@ -421,11 +448,16 @@ async function downloadReceipt(button){
   const totalsLeft=268;
   text(t('Abonnement','Subscription'),totalsLeft,490,12,bold);
   text(money(subtotal),end,490,12,book,'right');
-  text(t('Frais','Fees'),totalsLeft,516,12,bold);
-  text(money(fees),end,516,12,book,'right');
-  shade(totalsLeft-10,535,right-totalsLeft+10,40,gray);
-  text(t('TOTAL PAYÉ (SIMULATION)','TOTAL PAID (SIMULATION)'),totalsLeft,560,11.5,bold);
-  text(money(total),end,560,14,bold,'right');
+  const shift=discount?26:0;
+  if(discount){
+    text(t('Remise fidélité (15 %)','Loyalty discount (15%)'),totalsLeft,516,12,bold);
+    text('- '+money(discount),end,516,12,book,'right');
+  }
+  text(t('Frais','Fees'),totalsLeft,516+shift,12,bold);
+  text(money(fees),end,516+shift,12,book,'right');
+  shade(totalsLeft-10,535+shift,right-totalsLeft+10,40,gray);
+  text(t('TOTAL PAYÉ (SIMULATION)','TOTAL PAID (SIMULATION)'),totalsLeft,560+shift,11.5,bold);
+  text(money(total),end,560+shift,14,bold,'right');
 
   rule(674);
   text(t('Service client','Customer service'),inner,731,13,bold);
@@ -442,3 +474,4 @@ async function downloadReceipt(button){
  finally{button.disabled=false}
 }
 translate();render(false);
+Members.init();
