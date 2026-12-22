@@ -146,10 +146,8 @@ dialog a:not(.primary){color:var(--blue);font-weight:650;overflow-wrap:anywhere}
 @media(max-width:1050px){nav{gap:10px}.language,nav button{gap:6px}.panel{padding-inline:34px}.card{grid-template-columns:44% 56%}ol,li{gap:8px}li button{font-size:.82rem;gap:6px}.step{width:28px;height:28px}.providers{gap:16px}}
 @media(max-width:850px){
 .bar{margin-bottom:24px}.card{grid-template-columns:1fr;max-width:590px;border-radius:22px}
-aside{min-height:0;height:178px;}
-
-.hero-text{position:absolute;top:22%;left:5%;width:39%}
-html[lang=en] .hero-text{top:26%}
+aside{min-height:0;aspect-ratio:3.55}
+.hero-text{position:absolute;top:50%;transform:translateY(-50%);left:4%;width:35%}
 .panel,.panel.compact{padding:32px 7%}.panel ol{margin-bottom:30px}
 main{padding-block:26px}.card:has(.compact) aside{display:none}
 footer{font-size:.8rem}.brands a{width:148px}
@@ -158,7 +156,7 @@ footer{font-size:.8rem}.brands a{width:148px}
 .brands a{width:132px}
 nav{gap:13px;font-size:.82rem}nav button span{display:none}.language{gap:5px}nav svg{width:18px}#help{padding:0 3px}#help svg{width:21px;height:21px}
 main{padding:28px 4% 30px;align-items:start}
-.card{border-radius:19px}aside{height:clamp(128px,35vw,170px);}
+.card{border-radius:19px}
 .panel,.panel.compact{padding:25px 5.8% 26px}.panel ol{margin-bottom:26px}
 li button{font-size:clamp(.69rem,3vw,.84rem);gap:5px}ol,li{gap:6px}
 .step{width:24px;height:24px;font-size:.76rem}
@@ -205,21 +203,13 @@ aside::before{content:"";display:block;pointer-events:none}
 }
 @media(max-width:850px){
  aside::before{
-  position:absolute;inset:-2.5% -2px -2.5% 31%;
-  background:url('assets/famille.png') 24% center/cover no-repeat;
-  mask-image:linear-gradient(to right,transparent 6%,#0003 16%,#000 33%);
+  /* Keep the router at the right edge and blend only the left side under the title. */
+  position:absolute;inset:-1.5% -3% -1.5% 24%;
+  background:url('assets/famille.png') right center/cover no-repeat;
+  mask-image:linear-gradient(to right,transparent 2%,#0002 13%,#000 27%);
  }
  aside{background-size:52% 100%;background-color:#0064a5;background-repeat:no-repeat}
- html[lang=en] h1{font-size:clamp(1.32rem,6.7vw,2.4rem)}
-}
-@media(min-width:550px) and (max-width:850px){
- aside{height:min(25vw,160px)}
- aside::before{background-position:48% center}
- .hero-text{width:36%;top:19%}
-}
-@media(max-width:375px){
- aside::before{background-position:19% center}
- .hero-text{top:24%}
+ html[lang=en] h1{font-size:min(6.2vw,40px)}
 }
 
 .recovery-modal{width:480px;max-width:92%;padding:36px}
