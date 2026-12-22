@@ -68,7 +68,7 @@ function render(focus=true){
   }
 }
 function account(){return `
-<h2 tabindex="-1">${t('Réabonnez-vous','Renew your plan')}</h2>
+<h2 tabindex="-1">${t('Réabonnez-vous','Resubscribe')}</h2>
 ${Members.user?Members.entry():''}
 <form id="account" novalidate>
 <label for="subscriber">${numberLabel()}</label>
